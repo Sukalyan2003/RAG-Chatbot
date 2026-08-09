@@ -404,7 +404,7 @@ class StreamlitRAGApp:
                 'passed': '',
                 'failed': '',
                 'running': '',
-                'skipped': '⏭️',
+                'skipped': 'Skipped',
             }.get(result['status'], '')
             with st.expander(f"{status_icon} {test_name.replace('_', ' ').title()}"):
                 st.write(f"**Status:** {result['status']}")
@@ -800,7 +800,7 @@ class StreamlitRAGApp:
             st.metric("Avg Query Length", f"{avg_query_length:.0f} chars")
         
         # Response time chart
-        st.subheader("⏱️ Response Time Trends")
+        st.subheader("Response Time Trends")
         
         if len(df) > 1:
             fig_time = px.line(
@@ -886,7 +886,7 @@ class StreamlitRAGApp:
                 elif status == 'running':
                     st.info(f" **{test_name.replace('_', ' ').title()}**")
                 else:
-                    st.warning(f"⏭️ **{test_name.replace('_', ' ').title()}**")
+                    st.warning(f"**{test_name.replace('_', ' ').title()}**")
                 
                 st.write(f"**Details:** {details}")
                 st.markdown("---")

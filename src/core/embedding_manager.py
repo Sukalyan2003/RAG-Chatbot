@@ -13,17 +13,16 @@ This module handles all embedding-related operations including:
 import os
 import hashlib
 import logging
-import pickle
 from typing import Callable, List, Dict, Any, Optional, Tuple
 
 try:
     from .bm25_index import BM25Index
     from .utils import reciprocal_rank_fusion
+    from .vector_store import FaissVectorStore
 except ImportError:  # pragma: no cover - allows running as a top-level module
     from bm25_index import BM25Index
     from utils import reciprocal_rank_fusion
-
-CACHE_SCHEMA_VERSION = 1
+    from vector_store import FaissVectorStore
 
 # Progress callback signature: (stage, current, total) where current/total may be None.
 ProgressCallback = Callable[[str, Optional[int], Optional[int]], None]
@@ -40,16 +39,15 @@ def _safe_report(callback: Optional[ProgressCallback], stage: str, current: Opti
 
 try:
     import numpy as np
-    from sklearn.metrics.pairwise import cosine_similarity
     NUMERIC_AVAILABLE = True
 except ImportError:
     np = None
-    cosine_similarity = None
     NUMERIC_AVAILABLE = False
-    logging.warning("numpy/scikit-learn not available")
+    logging.warning("numpy not available")
 
 # Sentence transformers for embeddings
 SentenceTransformer = None
+CrossEncoder = None
 TRANSFORMERS_AVAILABLE = False
 
 try:
@@ -88,10 +86,12 @@ class EmbeddingManager:
         ).rstrip("/")
         self.timeout = self.embedding_config.get("timeout", config.get("llm", {}).get("timeout", 30))
         
-        # Storage for documents and embeddings
+        # Documents are mirrored for the existing index-based public methods;
+        # vectors and durable chunk data are owned by the VectorStore.
         self.documents = []
-        self.embeddings = None
         self.embedding_model = None
+        self.reranker_model = None
+        self.reranker_load_failed = False
         self.last_added_count = 0
         self.last_skipped_count = 0
 
@@ -100,14 +100,36 @@ class EmbeddingManager:
 
         # Initialize embedding model
         self._initialize_embedding_model()
+        self.vector_store = self._initialize_vector_store()
+        self.documents = self.vector_store.all_documents()
+        self._rebuild_bm25()
+
+    def _initialize_vector_store(self):
+        """Create the configured persistent vector store."""
+        store_config = self.config.get("vector_store", {})
+        backend = store_config.get("backend", "faiss")
+        if backend != "faiss":
+            raise ValueError(f"Unsupported vector store backend: {backend}")
+
+        configured_path = store_config.get("path")
+        default_path = self.config["paths"]["embeddings_dir"]
+        if not configured_path or configured_path == "data/embeddings":
+            configured_path = default_path
+
+        return FaissVectorStore(
+            path=configured_path,
+            model_name=self.embedding_model_name,
+            index_type=store_config.get("index_type", "flat"),
+            max_flat_vectors=store_config.get("max_flat_vectors", 100_000),
+        )
 
     def _initialize_embedding_model(self):
         """Initialize the configured embedding provider."""
         global SentenceTransformer, TRANSFORMERS_AVAILABLE
 
         if not NUMERIC_AVAILABLE:
-            logger.error("numpy and scikit-learn are not available")
-            raise ImportError("numpy and scikit-learn packages required")
+            logger.error("numpy is not available")
+            raise ImportError("numpy package required")
 
         if self.provider == "ollama":
             if not REQUESTS_AVAILABLE:
@@ -206,14 +228,20 @@ class EmbeddingManager:
 
             _safe_report(progress_callback, "storing", len(documents), len(documents))
 
-            # Add to storage
+            # Upsert into the durable dense store, then mirror documents for
+            # metadata APIs and keep the sparse index in sync.
+            rows = [
+                {
+                    "chunk_id": self._chunk_id(doc),
+                    "content_hash": doc["metadata"]["content_hash"],
+                    "content": doc["content"],
+                    "metadata": doc["metadata"],
+                }
+                for doc in documents
+            ]
+            self.vector_store.upsert(rows, new_embeddings)
             self.documents.extend(documents)
             self.bm25.add([(self._chunk_id(doc), doc["content"]) for doc in documents])
-
-            if self.embeddings is None:
-                self.embeddings = new_embeddings
-            else:
-                self.embeddings = np.vstack([self.embeddings, new_embeddings])
 
             logger.info(f"Successfully added {len(documents)} documents. Total: {len(self.documents)}")
             self.last_added_count = len(documents)
@@ -394,7 +422,7 @@ class EmbeddingManager:
             List of relevant documents with similarity scores
         """
         try:
-            if self.embeddings is None or len(self.documents) == 0:
+            if self.vector_store.count() == 0 or len(self.documents) == 0:
                 logger.warning("No documents available for retrieval")
                 return []
 
@@ -405,19 +433,18 @@ class EmbeddingManager:
 
             candidate_limit = max_results * oversample_factor if rerank_enabled else max_results * 2
 
-            # Generate query embedding and dense cosine similarities (needed by
-            # both paths; also used as the displayed similarity_score in hybrid).
+            # The vector store owns dense search; hybrid retrieval fuses its
+            # ranked chunk ids with the sparse BM25 ranking.
             query_embedding = self._embed_query(query)
-            similarities = cosine_similarity(query_embedding, self.embeddings)[0]
 
             if hybrid_enabled and self.bm25.available:
                 candidates = self._hybrid_candidates(
-                    query, similarities, retrieval_config, candidate_limit
+                    query, query_embedding, retrieval_config, candidate_limit
                 )
                 mode = "hybrid"
             else:
                 candidates = self._dense_candidates(
-                    similarities, threshold, candidate_limit
+                    query_embedding, threshold, candidate_limit
                 )
                 mode = "dense"
 
@@ -437,21 +464,23 @@ class EmbeddingManager:
             return []
 
     def _dense_candidates(
-        self, similarities, threshold: float, candidate_limit: int
+        self, query_embedding, threshold: float, candidate_limit: int
     ) -> List[Dict]:
         """Dense-only candidates: threshold-gated cosine top-K."""
-        sorted_indices = np.argsort(similarities)[::-1]
         candidates = []
-        for idx in sorted_indices[:candidate_limit]:
-            similarity = similarities[idx]
+        for result in self.vector_store.query(query_embedding, candidate_limit):
+            similarity = result["score"]
             if similarity >= threshold:
-                doc = self.documents[idx].copy()
+                doc = {
+                    "content": result["content"],
+                    "metadata": result["metadata"],
+                }
                 doc["similarity_score"] = float(similarity)
                 candidates.append(doc)
         return candidates
 
     def _hybrid_candidates(
-        self, query: str, similarities, retrieval_config: Dict, candidate_limit: int
+        self, query: str, query_embedding, retrieval_config: Dict, candidate_limit: int
     ) -> List[Dict]:
         """Fuse dense and BM25 rankings with reciprocal rank fusion.
 
@@ -466,24 +495,25 @@ class EmbeddingManager:
         bm25_top_k = retrieval_config.get("bm25_top_k", 20)
         rrf_k = retrieval_config.get("rrf_k", 60)
 
-        chunk_ids = [self._chunk_id(doc) for doc in self.documents]
-        pos_for_id = {}
-        for position, chunk_id in enumerate(chunk_ids):
-            pos_for_id.setdefault(chunk_id, position)
-
-        dense_order = np.argsort(similarities)[::-1][:dense_top_k]
-        dense_ranking = [chunk_ids[idx] for idx in dense_order]
+        dense_results = self.vector_store.query(query_embedding, dense_top_k)
+        dense_ranking = [result["chunk_id"] for result in dense_results]
+        dense_scores = {
+            result["chunk_id"]: float(result["score"]) for result in dense_results
+        }
         bm25_ranking = [chunk_id for chunk_id, _ in self.bm25.query(query, bm25_top_k)]
 
         fused = reciprocal_rank_fusion([dense_ranking, bm25_ranking], k=rrf_k)
+        documents_by_id = {
+            self._chunk_id(doc): doc for doc in self.documents
+        }
 
         candidates = []
         for chunk_id, fusion_score in fused[:candidate_limit]:
-            position = pos_for_id.get(chunk_id)
-            if position is None:
+            stored_doc = documents_by_id.get(chunk_id)
+            if stored_doc is None:
                 continue
-            doc = self.documents[position].copy()
-            doc["similarity_score"] = float(similarities[position])
+            doc = stored_doc.copy()
+            doc["similarity_score"] = dense_scores.get(chunk_id, 0.0)
             doc["fusion_score"] = float(fusion_score)
             candidates.append(doc)
         return candidates
@@ -500,25 +530,28 @@ class EmbeddingManager:
             List of similar documents
         """
         try:
-            if document_index >= len(self.documents) or self.embeddings is None:
+            if document_index >= len(self.documents):
                 logger.warning("Invalid document index or no embeddings available")
                 return []
-            
-            doc_embedding = self.embeddings[document_index:document_index+1]
-            similarities = cosine_similarity(doc_embedding, self.embeddings)[0]
-            
-            # Exclude the document itself
-            similarities[document_index] = -1
-            
-            sorted_indices = np.argsort(similarities)[::-1]
-            
+
+            source_doc = self.documents[document_index]
+            source_chunk_id = self._chunk_id(source_doc)
+            doc_embedding = self.vector_store.get_embedding(source_chunk_id)
+            if doc_embedding is None:
+                return []
+
             similar_docs = []
-            for idx in sorted_indices[:max_results]:
-                if similarities[idx] > 0:  # Only positive similarities
-                    doc = self.documents[idx].copy()
-                    doc["similarity_score"] = float(similarities[idx])
-                    similar_docs.append(doc)
-            
+            for result in self.vector_store.query(doc_embedding, max_results + 1):
+                if result["chunk_id"] == source_chunk_id or result["score"] <= 0:
+                    continue
+                doc = {
+                    "content": result["content"],
+                    "metadata": result["metadata"],
+                    "similarity_score": float(result["score"]),
+                }
+                similar_docs.append(doc)
+                if len(similar_docs) >= max_results:
+                    break
             return similar_docs
             
         except Exception as e:
@@ -541,14 +574,29 @@ class EmbeddingManager:
                 logger.error("Invalid document index")
                 return False
             
-            # Update document content
+            # Update document content and its stable identifiers.
             old_chunk_id = self._chunk_id(self.documents[document_index])
             self.documents[document_index]["content"] = new_content
             self.documents[document_index].get("metadata", {}).pop("content_hash", None)
+            metadata = self.documents[document_index].setdefault("metadata", {})
+            metadata["content_hash"] = self._content_hash(new_content)
 
             # Regenerate embedding
             new_embedding = self._embed_query(new_content)
-            self.embeddings[document_index] = new_embedding[0]
+            new_chunk_id = self._chunk_id(self.documents[document_index])
+            if new_chunk_id != old_chunk_id:
+                self.vector_store.delete([old_chunk_id])
+            self.vector_store.upsert(
+                [
+                    {
+                        "chunk_id": new_chunk_id,
+                        "content_hash": metadata["content_hash"],
+                        "content": new_content,
+                        "metadata": metadata,
+                    }
+                ],
+                new_embedding,
+            )
 
             # Keep the sparse index in sync with the new content
             self.bm25.remove([old_chunk_id])
@@ -580,10 +628,7 @@ class EmbeddingManager:
             removed_chunk_id = self._chunk_id(self.documents[document_index])
             del self.documents[document_index]
             self.bm25.remove([removed_chunk_id])
-
-            # Remove embedding
-            if self.embeddings is not None:
-                self.embeddings = np.delete(self.embeddings, document_index, axis=0)
+            self.vector_store.delete([removed_chunk_id])
             
             logger.info(f"Removed document {document_index}")
             return True
@@ -621,93 +666,39 @@ class EmbeddingManager:
 
     def get_embedding_statistics(self) -> Dict:
         """Get statistics about the embeddings."""
-        if self.embeddings is None:
+        if self.vector_store.count() == 0:
             return {"status": "No embeddings available"}
-        
+
         return {
-            "total_documents": len(self.documents),
-            "embedding_dimension": self.embeddings.shape[1],
-            "memory_usage_mb": self.embeddings.nbytes / (1024 * 1024),
-            "model_name": self.embedding_model_name
-        }
-
-    def load_cached_embeddings(self, cached_data: Dict) -> bool:
-        """Load embeddings from cache.
-
-        Refuses to load when the cache header reports a different embedding
-        model or vector dimension from the currently configured model. On
-        mismatch the in-memory state is left empty so the next ``add_documents``
-        call rebuilds against the configured model. Returns ``True`` when the
-        cache was loaded, ``False`` when it was rejected or empty.
-        """
-        try:
-            cached_model = cached_data.get("model_name")
-            if cached_model and cached_model != self.embedding_model_name:
-                logger.warning(
-                    "Embeddings cache was built with model %r but configuration uses %r; "
-                    "ignoring cache and rebuilding.",
-                    cached_model,
-                    self.embedding_model_name,
-                )
-                self.documents = []
-                self.embeddings = None
-                self.bm25.clear()
-                return False
-
-            embeddings_data = cached_data.get("embeddings")
-            cached_dim = cached_data.get("dim")
-            if embeddings_data is not None and cached_dim is not None:
-                first_row = embeddings_data[0] if embeddings_data else None
-                actual_dim = len(first_row) if first_row is not None else None
-                if actual_dim is not None and actual_dim != cached_dim:
-                    logger.warning(
-                        "Embeddings cache header reports dim=%s but payload has dim=%s; "
-                        "ignoring cache and rebuilding.",
-                        cached_dim,
-                        actual_dim,
-                    )
-                    self.documents = []
-                    self.embeddings = None
-                    return False
-
-            self.documents = cached_data.get("documents", [])
-
-            if embeddings_data is not None:
-                self.embeddings = np.array(embeddings_data)
-
-            self._rebuild_bm25()
-
-            logger.info(f"Loaded {len(self.documents)} documents from cache")
-            return True
-
-        except Exception as e:
-            logger.error(f"Error loading cached embeddings: {e}")
-            self.documents = []
-            self.embeddings = None
-            self.bm25.clear()
-            return False
-
-    def get_cached_embeddings(self) -> Dict:
-        """Get embeddings data for caching, including a versioned header."""
-        embeddings_list = self.embeddings.tolist() if self.embeddings is not None else None
-        dim = None
-        if embeddings_list:
-            first_row = embeddings_list[0]
-            dim = len(first_row) if first_row is not None else None
-        return {
-            "schema_version": CACHE_SCHEMA_VERSION,
+            "total_documents": self.vector_store.count(),
+            "embedding_dimension": self.vector_store.dimension,
             "model_name": self.embedding_model_name,
-            "dim": dim,
-            "documents": self.documents,
-            "embeddings": embeddings_list,
+            "backend": "faiss",
         }
 
-    def clear_cache(self):
-        """Clear all documents and embeddings."""
+    def clear_cache(self, delete_persisted: bool = False):
+        """Clear all documents and vectors."""
         self.documents = []
-        self.embeddings = None
         self.bm25.clear()
-        logger.info("Cleared embedding cache")
+        self.vector_store.clear(delete_files=delete_persisted)
+        logger.info("Cleared vector store")
+
+    def remove_documents(self, source: str) -> int:
+        """Remove every indexed chunk belonging to a source."""
+        chunk_ids = [
+            self._chunk_id(doc)
+            for doc in self.documents
+            if doc.get("metadata", {}).get("source") == source
+        ]
+        if not chunk_ids:
+            return 0
+        removed = self.vector_store.delete(chunk_ids)
+        chunk_id_set = set(chunk_ids)
+        self.documents = [
+            doc for doc in self.documents if self._chunk_id(doc) not in chunk_id_set
+        ]
+        self.bm25.remove(chunk_ids)
+        return removed
 
     def get_document_count(self) -> int:
         """Get the number of stored documents."""
@@ -721,7 +712,10 @@ class EmbeddingManager:
 
     def rerank_results(self, results: List[Dict], query: str) -> List[Dict]:
         """
-        Re-rank search results using additional criteria.
+        Re-rank search results with a query-passage cross-encoder.
+
+        The model is loaded lazily on the first rerank. If loading or inference
+        fails, retrieval remains available in its upstream RRF/dense order.
         
         Args:
             results: List of search results
@@ -732,73 +726,82 @@ class EmbeddingManager:
         """
         if not self.config["retrieval"]["rerank_results"]:
             return results
-        
-        try:
-            # Simple re-ranking based on content length and metadata
-            def rank_score(doc):
-                base_score = doc.get("similarity_score", 0)
-                
-                # Prefer longer, more detailed content
-                content_length_bonus = min(len(doc["content"]) / 1000, 0.1)
-                
-                # Prefer certain document types
-                doc_type = doc.get("metadata", {}).get("type", "")
-                type_bonus = {"pdf": 0.05, "text": 0.03, "web": 0.02}.get(doc_type, 0)
-                
-                return base_score + content_length_bonus + type_bonus
-            
-            # Sort by combined score
-            results.sort(key=rank_score, reverse=True)
-            return results
-            
-        except Exception as e:
-            logger.error(f"Error re-ranking results: {e}")
+
+        if not results:
             return results
 
-    def export_embeddings(self, file_path: str) -> bool:
-        """
-        Export embeddings and documents to a file.
-        
-        Args:
-            file_path: Path to save the embeddings
-            
-        Returns:
-            bool: Success status
-        """
-        try:
-            export_data = self.get_cached_embeddings()
-            
-            with open(file_path, 'wb') as f:
-                pickle.dump(export_data, f)
-            
-            logger.info(f"Exported embeddings to {file_path}")
-            return True
-            
-        except Exception as e:
-            logger.error(f"Error exporting embeddings: {e}")
-            return False
+        retrieval_config = self.config["retrieval"]
+        provider = retrieval_config.get("reranker_provider", "cross_encoder")
+        if provider != "cross_encoder":
+            logger.warning(
+                "Unknown reranker provider %r; preserving retrieval order",
+                provider,
+            )
+            return results
 
-    def import_embeddings(self, file_path: str) -> bool:
-        """
-        Import embeddings and documents from a file.
-        
-        Args:
-            file_path: Path to load the embeddings from
-            
-        Returns:
-            bool: Success status
-        """
         try:
-            with open(file_path, 'rb') as f:
-                import_data = pickle.load(f)
-            
-            self.load_cached_embeddings(import_data)
-            logger.info(f"Imported embeddings from {file_path}")
-            return True
-            
+            max_pairs = max(1, int(retrieval_config.get("reranker_max_pairs", 20)))
+            scored_results = results[:max_pairs]
+            reranker = self._get_reranker_model()
+            if reranker is None:
+                return results
+
+            pairs = [(query, doc.get("content", "")) for doc in scored_results]
+            scores = reranker.predict(pairs)
+            if len(scores) != len(scored_results):
+                raise ValueError(
+                    "Cross-encoder returned a different number of scores than input pairs"
+                )
+
+            for doc, score in zip(scored_results, scores):
+                doc["rerank_score"] = float(score)
+
+            scored_results.sort(
+                key=lambda doc: doc["rerank_score"],
+                reverse=True,
+            )
+            return scored_results + results[max_pairs:]
+
         except Exception as e:
-            logger.error(f"Error importing embeddings: {e}")
-            return False
+            logger.warning(
+                "Cross-encoder reranking failed; preserving retrieval order: %s",
+                e,
+            )
+            return results
+
+    def _get_reranker_model(self):
+        """Lazy-load and cache the configured cross-encoder."""
+        global CrossEncoder
+
+        if self.reranker_model is not None:
+            return self.reranker_model
+        if self.reranker_load_failed:
+            return None
+
+        retrieval_config = self.config["retrieval"]
+        model_name = retrieval_config.get(
+            "reranker_model",
+            "cross-encoder/ms-marco-MiniLM-L-6-v2",
+        )
+        device = retrieval_config.get("reranker_device", "cpu")
+
+        try:
+            if CrossEncoder is None:
+                from sentence_transformers import CrossEncoder as _CrossEncoder
+
+                CrossEncoder = _CrossEncoder
+
+            logger.info("Loading cross-encoder reranker: %s", model_name)
+            self.reranker_model = CrossEncoder(model_name, device=device)
+            return self.reranker_model
+        except Exception as e:
+            self.reranker_load_failed = True
+            logger.warning(
+                "Could not load cross-encoder reranker %r; preserving retrieval order: %s",
+                model_name,
+                e,
+            )
+            return None
 
     def get_all_documents(self) -> List[Dict]:
         """

@@ -5,10 +5,10 @@ A Retrieval-Augmented Generation (RAG) chatbot that runs locally against an Olla
 ## Highlights
 
 - **Local-first**: Ollama is the default LLM and embedding provider (`http://localhost:11434`). A chat-completion compatible API is supported as an optional fallback.
-- **MCP server + client**: JSON-RPC 2.0 over stdio, with tools for chat, document loading, search, query analysis, stats, and cache management.
+- **MCP server + client**: JSON-RPC 2.0 over stdio, with tools for chat, document loading, search, query analysis, stats, and vector-store management.
 - **Multi-format ingestion**: PDF (pdfminer.six), DOCX (python-docx, optional), TXT, Markdown, JSON, CSV, and web URLs (requests + BeautifulSoup).
 - **Role-aware behavior**: Admin / Expert / User / Guest roles control response length, MCP tool access, and permission gating.
-- **Persistent embeddings cache**: pickled cache under `data/embeddings/embeddings_cache.pkl` with a versioned header that guards against embedding-model and vector-dimension mismatches. Duplicate chunks are detected by SHA-256 content hash.
+- **Persistent vector store**: FAISS cosine search with a SQLite metadata/recovery side-table under `data/embeddings/`; supports chunk upsert and deletion without loading the corpus into a Python matrix. Duplicate chunks are detected by SHA-256 content hash.
 - **Two Streamlit UIs**: a direct-import app (`streamlit_app.py`) and an MCP-backed app (`streamlit_app_mcp.py`).
 
 ## Repository Layout
@@ -16,7 +16,7 @@ A Retrieval-Augmented Generation (RAG) chatbot that runs locally against an Olla
 ```
 .
 ├── config/config.json              Runtime configuration (LLM, embeddings, retrieval, roles, MCP, security)
-├── data/                           Documents, embeddings cache, exports, logs (gitignored)
+├── data/                           Documents, vector store, exports, logs (gitignored)
 ├── docs/                           User-facing documentation
 ├── health_check.py                 End-to-end health diagnostic
 ├── launch_mcp_server.py            Cross-platform MCP server launcher
@@ -54,7 +54,11 @@ A Retrieval-Augmented Generation (RAG) chatbot that runs locally against an Olla
 - `ollama` (default) - POSTs to `/api/embed` (batch) and falls back to `/api/embeddings` (legacy single-prompt) for older Ollama builds.
 - `sentence_transformers` - local fallback if you prefer not to run an embedding server.
 
-Retrieval is hybrid by default (`retrieval.hybrid_enabled`). A **dense** leg computes cosine similarity from scikit-learn over a stacked NumPy matrix; a **sparse** leg (`src/core/bm25_index.py`, wrapping `rank_bm25.BM25Okapi`) scores the same chunks lexically. The two rankings - `dense_top_k` and `bm25_top_k` deep - are fused with **reciprocal rank fusion** (`score = Σ 1/(rrf_k + rank)`, see `utils.reciprocal_rank_fusion`), which surfaces exact-term matches (identifiers, code symbols) that dense embeddings miss. The fused candidates oversample a wider pool (`retrieval.max_results * retrieval.rerank_oversample_factor`), feed through `rerank_results`, and trim to `retrieval.max_results`. With `hybrid_enabled` off (or `rank_bm25` not installed) it degrades to the dense-only, threshold-gated path. The BM25 index is kept in sync with `self.documents` on add / update / remove / clear / cache-load. The manager also exposes add / retrieve / update / remove / search-by-metadata and pickle import/export.
+Retrieval is hybrid by default (`retrieval.hybrid_enabled`). A **dense** leg uses normalized vectors in a FAISS `IndexFlatIP` (inner product over unit vectors equals cosine similarity); a **sparse** leg (`src/core/bm25_index.py`, wrapping `rank_bm25.BM25Okapi`) scores the same chunks lexically. SQLite stores metadata, content, and recovery vectors keyed by stable chunk id; it is authoritative if the FAISS file is missing or inconsistent. The two rankings - `dense_top_k` and `bm25_top_k` deep - are fused with **reciprocal rank fusion** (`score = Σ 1/(rrf_k + rank)`, see `utils.reciprocal_rank_fusion`). RRF order is final by default. Setting `rerank_results` to `true` opts into `cross-encoder/ms-marco-MiniLM-L-6-v2`, which lazy-loads through the optional `sentence-transformers` package. With `hybrid_enabled` off (or `rank_bm25` unavailable) retrieval degrades to dense-only threshold filtering. The BM25 index is rebuilt from SQLite at startup and kept in sync on add, update, remove, and clear.
+
+`src/core/vector_store.py` defines the storage contract and `FaissVectorStore`. The flat index is capped by `vector_store.max_flat_vectors` (100,000 by default); larger corpora need a separately trained/evaluated IVF/PQ implementation or a served backend such as pgvector/Qdrant. A configured embedding-model or schema mismatch backs up the incompatible SQLite/FAISS files before resetting the active store, then requires re-ingestion. Existing backups are never overwritten. The legacy pickle is never loaded during normal startup.
+
+The optional cross-encoder is deliberately not a default dependency. A hand-written scorer based on cosine similarity and term overlap mostly repeats the dense and BM25 evidence RRF already fused, so it adds complexity without a genuinely independent relevance signal. Another no-new-model option is to ask the existing Ollama chat model to rerank the candidate list. That would provide a stronger joint query-passage judgment, but it is not implemented because it adds generation latency, consumes context, and requires robust structured-output handling. Use RRF alone unless evaluation shows a reranker improves top-1/top-3 relevance enough to justify its cost.
 
 ### `src/core/llm_interface.py`
 `LLMInterface` supports `ollama` (POST `/api/chat`) and `local` / chat-completion compatible providers via the optional `openai` Python package. It streams Ollama responses (NDJSON token deltas) when `generate_response(stream=True)` is requested or `system.enable_streaming` is on; non-Ollama providers fall back to a single-chunk pseudo-stream. The class also exposes helpers used by the broader system: `check_relevance`, `summarize_text`, `extract_keywords`, `classify_query`, `generate_questions`, `evaluate_answer`, and `is_available` health probe.
@@ -64,6 +68,8 @@ Lightweight, regex-driven analysis: intent classification (`question`, `tutorial
 
 ### `src/core/conversation_manager.py`
 Role-keyed history with configurable maximum length and session timeout. Provides `add_interaction`, `get_context`, `get_full_history`, `clear_history`, summaries, topic extraction, similar-query lookup, and export as JSON / TXT / CSV.
+
+Conversation history is currently in-memory and recency-only: restarting the process loses it, and prompt context uses the latest turns rather than retrieving older relevant messages. Roadmap Phase 22 adds SQLite-backed resumable threads plus token-budgeted context assembled from recent turns, relevant older turns, and a derived summary.
 
 ### `src/core/utils.py`
 Logging (with optional Rich), input validation against a denylist of script/SQL/code-execution patterns, output sanitization (HTML stripping, whitespace normalization, length cap), file hashing, system info, and a `PerformanceMonitor`.
@@ -91,7 +97,7 @@ Logging (with optional Rich), input validation against a denylist of script/SQL/
 }
 ```
 
-Stages for `load_documents`: `reading`, `chunking`, `dedup`, `embedding`, `storing`, `saving_cache`. Stages for `chat`: `validating`, `analyzing`, `retrieving`, `context`, `generating`, `done`. The bundled `MCPClient` exposes this through a `progress_callback=(stage, current, total) -> None` argument; the persistent reader task demultiplexes responses from notifications so callers see real-time progress without managing tokens directly.
+Stages for `load_documents`: `reading`, `chunking`, `dedup`, `embedding`, `storing`, `saving_cache`. The final stage name is retained for protocol compatibility but now flushes the vector store rather than a pickle cache. Stages for `chat`: `validating`, `analyzing`, `retrieving`, `context`, `generating`, `done`. The bundled `MCPClient` exposes this through a `progress_callback=(stage, current, total) -> None` argument; the persistent reader task demultiplexes responses from notifications so callers see real-time progress without managing tokens directly.
 
 Tools (7):
 
@@ -103,7 +109,7 @@ Tools (7):
 | `analyze_query` | Return the analyzed/enhanced query. |
 | `get_stats` | Performance counters, uptime, document/chunk counts, last error. |
 | `clear_conversation` | Drop role-scoped chat history. |
-| `clear_documents` | Drop loaded documents/embeddings and (optionally) delete the persisted cache file. |
+| `clear_documents` | Drop loaded documents/embeddings and optionally delete the persisted FAISS/SQLite store. |
 
 Resources:
 
@@ -126,8 +132,16 @@ Prompts:
 
 - `llm` - provider (`ollama` default), `base_url`, `model` (`qwen3:4b-instruct` by default), temperature, `max_tokens`, `num_ctx` (`"auto"` by default - auto-tuner picks 2048/4096/8192 based on detected VRAM), timeout. `context_window` is accepted as a deprecated alias for `num_ctx`.
 - `embedding` - provider (`ollama` default), `model` (`qwen3-embedding:0.6b` by default), batch size (POSTs one HTTP request per batch to `/api/embed`), max length, device, timeout.
-- `retrieval` - `similarity_threshold` (0.5), `max_results` (3 - the reranker means smaller K still wins), `chunk_size` (1000), `chunk_overlap` (200), `rerank_results`, `rerank_oversample_factor` (4), `hybrid_enabled` (true), `bm25_top_k` (20), `dense_top_k` (20), `rrf_k` (60).
-- `system` - log level, conversation history cap, source attribution, streaming, cache flag, session timeout, `auto_tune` (default `true`), and `ollama_env` block (`keep_alive`, `kv_cache_type`, `num_gpu` - each accepts `"auto"` to opt in to hardware-derived defaults). With `auto_tune=true`, the engine probes `nvidia-smi` for VRAM and picks tight (≤5 GB → q8_0 KV cache, num_ctx=2048), mid (≤9 GB → f16, num_ctx=4096), ample (>9 GB → f16, num_ctx=8192), or cpu (no GPU → num_gpu=0). Explicit config values always win.
+- `retrieval` - `similarity_threshold` (0.5), `max_results` (3), `chunk_size` (1000), `chunk_overlap` (200), `rerank_results` (`false` by default), `rerank_oversample_factor` (4), `reranker_provider` (`cross_encoder`), optional cross-encoder settings (`reranker_model`, `reranker_max_pairs` (20), `reranker_device` (`cpu`)), `hybrid_enabled` (true), `bm25_top_k` (20), `dense_top_k` (20), `rrf_k` (60).
+- `vector_store` - backend (`faiss`), index type (`flat`), storage directory (`data/embeddings`), and the flat-index ceiling (`max_flat_vectors`, default 100,000).
+
+To enable the optional learned reranker:
+
+```bash
+python -m pip install sentence-transformers
+# Then set retrieval.rerank_results to true in config/config.json.
+```
+- `system` - log level, conversation history cap, source attribution, streaming, session timeout, `auto_tune` (default `true`), and `ollama_env` block (`keep_alive`, `kv_cache_type`, `num_gpu` - each accepts `"auto"` to opt in to hardware-derived defaults). With `auto_tune=true`, the engine probes `nvidia-smi` for VRAM and picks tight (≤5 GB → q8_0 KV cache, num_ctx=2048), mid (≤9 GB → f16, num_ctx=4096), ample (>9 GB → f16, num_ctx=8192), or cpu (no GPU → num_gpu=0). Explicit config values always win.
 - `mcp` - `enabled`, server timeout, protocol version (`2024-11-05`), stdio buffer size, optional HTTP/WebSocket transport flags.
 - `roles` - per-role permissions, response length, access level, allowed MCP tools.
 - `paths` - `data_dir`, `documents_dir`, `embeddings_dir`, `logs_dir`, `cache_dir`.
@@ -200,7 +214,21 @@ asyncio.run(main())
 python -m unittest tests.test_system
 ```
 
-The test suite installs lightweight stand-ins for NumPy / scikit-learn and fakes the Ollama HTTP surface, so it runs without a live model. It covers config shape, input validation, the document processor across text/JSON/CSV, the MCP initialize + `tools/list` handshake, end-to-end load → chat with deduplication, and the `clear_documents` cache cleanup path.
+The test suite fakes the Ollama HTTP surface, so it runs without a live model. It covers config shape, input validation, document processing, MCP initialization, end-to-end load/chat, FAISS reload/upsert/delete, trusted-pickle migration, hybrid retrieval, and vector-store cleanup.
+
+The retrieval benchmark is separate from the offline suite because it calls the
+configured embedding provider:
+
+```bash
+python scripts/eval_retrieval.py
+```
+
+It validates a fixed synthetic corpus and golden labels, then reports Hit
+Rate@3, Recall@3, MRR, and local retrieval latency for dense-only and hybrid
+RRF modes. Pass `--include-reranker` to evaluate the optional cross-encoder; the
+mode is recorded as skipped if its package or model is unavailable. Results
+under `evaluation/results/` include model, provider, corpus hash, Python
+version, platform, per-query rankings, and explicit limitations.
 
 ## Further Reading
 

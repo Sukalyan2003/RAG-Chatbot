@@ -35,7 +35,6 @@ def _safe_report(callback: Optional[ProgressCallback], stage: str, current: Opti
     except Exception:
         logger.debug("Progress callback raised; ignoring", exc_info=True)
 from datetime import datetime, timedelta
-import pickle
 from pathlib import Path
 
 # Import custom modules. The fallback keeps direct script execution working.
@@ -168,7 +167,7 @@ class FinalRAGChatbot:
             # Initialize conversation manager
             self.conversation_manager = ConversationManager(self.config)
             
-            # Load or create embeddings cache
+            # The vector store loads its durable index during construction.
             self._load_embeddings_cache()
             
             self.initialized = True
@@ -179,46 +178,26 @@ class FinalRAGChatbot:
             raise
 
     def _embeddings_cache_path(self) -> str:
-        """Return the embeddings cache file path."""
-        return os.path.join(self.config["paths"]["embeddings_dir"], "embeddings_cache.pkl")
+        """Return the configured vector-store directory."""
+        return str(self.embedding_manager.vector_store.path)
 
     def _load_embeddings_cache(self):
-        """Load existing embeddings cache or create new one."""
-        cache_path = self._embeddings_cache_path()
-
-        try:
-            if os.path.exists(cache_path) and self.config["system"]["cache_embeddings"]:
-                with open(cache_path, "rb") as f:
-                    cached_data = pickle.load(f)
-                loaded = self.embedding_manager.load_cached_embeddings(cached_data)
-                if loaded:
-                    logger.info("Loaded embeddings from cache")
-                else:
-                    logger.warning(
-                        "Embeddings cache rejected (model/dimension mismatch); "
-                        "next ingest will rebuild against the configured embedding model."
-                    )
-            else:
-                logger.info("No embeddings cache found, will create new one")
-        except Exception as e:
-            logger.warning(f"Error loading embeddings cache: {e}")
+        """Report vector-store startup state (loading is constructor-owned)."""
+        count = self.embedding_manager.vector_store.count()
+        if self.embedding_manager.vector_store.compatibility_reset:
+            logger.warning(
+                "Vector store was incompatible with the configured embedding "
+                "model/schema and was cleared; re-ingest documents."
+            )
+        logger.info("Vector store ready with %s chunks", count)
 
     def _save_embeddings_cache(self):
-        """Save embeddings to cache."""
-        if not self.config["system"]["cache_embeddings"]:
-            return
-            
-        cache_path = self._embeddings_cache_path()
-        
+        """Flush the vector index to durable storage."""
         try:
-            cached_data = self.embedding_manager.get_cached_embeddings()
-            if not cached_data.get("documents"):
-                return
-            with open(cache_path, "wb") as f:
-                pickle.dump(cached_data, f)
-            logger.info("Saved embeddings to cache")
+            self.embedding_manager.vector_store.save()
+            logger.info("Saved vector store")
         except Exception as e:
-            logger.error(f"Error saving embeddings cache: {e}")
+            logger.error(f"Error saving vector store: {e}")
 
     def _normalize_source(self, source: Union[str, List[str]]) -> Union[str, List[str]]:
         """Normalize user-entered file paths before document loading."""
@@ -739,17 +718,14 @@ class FinalRAGChatbot:
         logger.info("System reset complete")
 
     def clear_documents(self, delete_cache: bool = True) -> Dict[str, Any]:
-        """Clear loaded documents, embeddings, and optionally the persisted cache file."""
-        self.embedding_manager.clear_cache()
+        """Clear documents and optionally remove persisted vector-store files."""
         cache_path = self._embeddings_cache_path()
-        cache_deleted = False
-
-        if delete_cache and os.path.exists(cache_path):
-            os.remove(cache_path)
-            cache_deleted = True
+        had_persisted_store = self.embedding_manager.vector_store.files_exist()
+        self.embedding_manager.clear_cache(delete_persisted=delete_cache)
+        cache_deleted = delete_cache and had_persisted_store
 
         self.last_error = ""
-        logger.info("Cleared documents and embeddings")
+        logger.info("Cleared documents and vector store")
         return {
             "documents_loaded": len(self.get_document_summaries()),
             "chunks_loaded": self.embedding_manager.get_document_count(),

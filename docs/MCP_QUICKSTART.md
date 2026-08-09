@@ -70,6 +70,10 @@ Logs go to stderr; stdout is reserved for JSON-RPC frames so a misbehaving log l
 | `clear_conversation` | - | `role` | Confirmation string. |
 | `clear_documents` | - | `role` (default `Admin`), `delete_cache` (true) | JSON with `documents_loaded`, `chunks_loaded`, `cache_deleted`, `cache_path`. |
 
+`delete_cache`, `cache_deleted`, `cache_path`, and the `saving_cache` progress
+stage are retained wire names for client compatibility. They now refer to the
+FAISS index and SQLite side-table, not the retired pickle cache.
+
 ## Progress notifications
 
 `chat` and `load_documents` are long-running. Clients can opt in to per-stage progress by including a `_meta.progressToken` in the request params:

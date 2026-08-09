@@ -19,6 +19,8 @@ REQUIRED_PACKAGES = [
     ("numpy", "numpy", "Numerical computing"),
     ("pandas", "pandas", "Data manipulation"),
     ("requests", "requests", "HTTP requests"),
+    ("rank_bm25", "rank-bm25", "BM25 sparse retrieval"),
+    ("faiss", "faiss-cpu", "Persistent dense vector index"),
     ("streamlit", "streamlit", "Web interface framework"),
     ("plotly", "plotly", "Interactive charts and graphs"),
     ("altair", "altair", "Statistical visualization"),

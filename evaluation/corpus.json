@@ -1,0 +1,62 @@
+[
+  {
+    "id": "vector_store",
+    "title": "Persistent vector storage",
+    "content": "Dense document vectors are normalized and searched with FAISS IndexFlatIP. SQLite stores chunk content, metadata, stable identifiers, and recovery vectors so a missing or count-inconsistent FAISS file can be rebuilt."
+  },
+  {
+    "id": "hybrid_rrf",
+    "title": "Hybrid retrieval",
+    "content": "The retriever combines dense semantic search with BM25 lexical search. Reciprocal rank fusion, configured with rrf_k, merges the independent rankings without requiring comparable score scales."
+  },
+  {
+    "id": "cross_encoder",
+    "title": "Optional reranking",
+    "content": "RRF is the default final order. An optional sentence-transformers cross-encoder can jointly score query and passage pairs, but it is enabled only when measured quality justifies its model download, memory, and latency."
+  },
+  {
+    "id": "ollama_streaming",
+    "title": "Ollama streaming",
+    "content": "The Ollama chat request sets stream true and consumes newline-delimited JSON token deltas. Streamlit renders tokens as they arrive and appends the Sources block only after generation finishes."
+  },
+  {
+    "id": "mcp_protocol",
+    "title": "MCP interface",
+    "content": "The Model Context Protocol layer exposes chat, document loading, search, analysis, statistics, and clearing tools over JSON-RPC 2.0 stdio. Logs use stderr so stdout remains valid protocol traffic."
+  },
+  {
+    "id": "content_hash",
+    "title": "Duplicate prevention",
+    "content": "Each ingested chunk receives a truncated SHA-256 content_hash. The source and stable chunk markers join that hash in the deduplication key, preventing unchanged content from being embedded again."
+  },
+  {
+    "id": "gpu_tuning",
+    "title": "Small GPU tuning",
+    "content": "Hardware-aware startup chooses a conservative num_ctx, q8_0 KV cache, GPU layer setting, and keep_alive value. Explicit configuration overrides automatic VRAM-tier defaults."
+  },
+  {
+    "id": "document_formats",
+    "title": "Supported documents",
+    "content": "Document ingestion supports PDF, DOCX, plain text, Markdown, JSON, CSV, directories, and web URLs. Text is split into overlapping chunks before embedding and indexing."
+  },
+  {
+    "id": "conversation_memory",
+    "title": "Conversation limitation",
+    "content": "Conversation history is currently held in memory by role and uses only recent turns for context. Process restart loses the history; durable resumable threads remain deferred roadmap work."
+  },
+  {
+    "id": "citations",
+    "title": "Source attribution limitation",
+    "content": "Answers append source-level attribution after generation. Exact character spans, page-aware pointers, and clickable passage citations are not implemented yet."
+  },
+  {
+    "id": "security",
+    "title": "Local data safety",
+    "content": "Private documents, generated embeddings, vector-store files, logs, and credentials must stay out of version control. Legacy pickle migration accepts only trusted application-created files because unpickling can execute code."
+  },
+  {
+    "id": "evaluation",
+    "title": "Retrieval evaluation",
+    "content": "The hiatus evaluation uses a fixed synthetic corpus and golden relevance labels. It reports Hit Rate at K, Recall at K, mean reciprocal rank, and retrieval latency for dense and hybrid modes."
+  }
+]

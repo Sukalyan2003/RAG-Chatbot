@@ -148,7 +148,7 @@ async def test_async_operations():
     duration = (end_time - start_time).total_seconds()
     
     print(f"    Processed {len(queries)} queries concurrently")
-    print(f"   ⏱️  Total time: {duration:.2f} seconds")
+    print(f"   Total time: {duration:.2f} seconds")
     print(f"    Average time per query: {duration/len(queries):.2f} seconds")
     
     # Show response summaries

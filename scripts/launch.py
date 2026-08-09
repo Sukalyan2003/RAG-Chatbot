@@ -44,7 +44,7 @@ def run_dependency_check():
                 print("️ Some dependencies may be missing")
                 print(result.stdout)
         except subprocess.TimeoutExpired:
-            print("⏰ Dependency check timed out")
+            print("Dependency check timed out")
         except Exception as e:
             print(f" Error running dependency check: {e}")
 

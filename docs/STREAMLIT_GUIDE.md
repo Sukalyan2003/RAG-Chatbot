@@ -9,7 +9,7 @@ The project ships two Streamlit interfaces. Pick the one that matches how you wa
 | `src/ui/streamlit_app_mcp.py` | MCP server in a subprocess | You want the exact same surface as any other MCP client, async I/O, and isolation from the UI process. |
 | `src/ui/streamlit_app.py` | Direct in-process imports | You want a lightweight UI with no subprocess, and you do not need the MCP transport. |
 
-Both share the same configuration, document directory, and embeddings cache. They differ only in how they talk to the RAG engine.
+Both share the same configuration, document directory, and persistent FAISS/SQLite vector store. They differ only in how they talk to the RAG engine.
 
 ## Launching
 
@@ -38,7 +38,7 @@ Sidebar controls:
 - **Upload Document** - accepts PDF, TXT, MD, JSON, CSV (and DOCX if `python-docx` is installed). Saved under `data/documents/uploads/` with a sanitized filename, then loaded.
 - **Document Directory** - paste a path (Windows paths pasted into WSL get rewritten automatically). Loads every supported file under it.
 - **Clear Conversation** - drops history for the active role.
-- **Clear Documents / Cache** - drops loaded documents/embeddings and deletes `data/embeddings/embeddings_cache.pkl`.
+- **Clear Documents / Store** - drops loaded documents/embeddings and deletes `data/embeddings/store.faiss` and `store.sqlite`.
 - **Refresh Stats** - re-pulls counters from the engine.
 - **Export Chat** - turns the current session into a CSV download.
 

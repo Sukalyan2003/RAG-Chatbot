@@ -1,0 +1,219 @@
+{
+  "schema_version": 1,
+  "provenance": {
+    "generated_at": "2026-07-26T19:28:42.198575+00:00",
+    "model": "qwen3-embedding:0.6b",
+    "provider": "ollama",
+    "corpus_sha256": "9570d67883551110e26a307f64844e0206c26418e41919ef9e63131b2f5235f5",
+    "python": "3.11.14",
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39"
+  },
+  "query_count": 18,
+  "top_k": 3,
+  "modes": [
+    {
+      "name": "dense",
+      "metrics": {
+        "hit_rate@3": 1.0,
+        "recall@3": 0.9722222222222222,
+        "mrr": 0.9722222222222222
+      },
+      "latency_ms": {
+        "mean_ms": 73.19603472226137,
+        "median_ms": 73.40711350025231,
+        "p95_ms": 79.20277599987458
+      },
+      "rankings": {
+        "q01": [
+          "vector_store",
+          "document_formats",
+          "security"
+        ],
+        "q02": [
+          "vector_store",
+          "document_formats"
+        ],
+        "q03": [
+          "hybrid_rrf",
+          "cross_encoder",
+          "vector_store"
+        ],
+        "q04": [
+          "hybrid_rrf",
+          "document_formats",
+          "citations"
+        ],
+        "q05": [
+          "cross_encoder",
+          "hybrid_rrf",
+          "document_formats"
+        ],
+        "q06": [
+          "citations",
+          "ollama_streaming",
+          "document_formats"
+        ],
+        "q07": [
+          "mcp_protocol"
+        ],
+        "q08": [
+          "content_hash",
+          "security",
+          "vector_store"
+        ],
+        "q09": [
+          "content_hash",
+          "document_formats"
+        ],
+        "q10": [
+          "gpu_tuning",
+          "ollama_streaming"
+        ],
+        "q11": [
+          "document_formats",
+          "ollama_streaming",
+          "citations"
+        ],
+        "q12": [
+          "conversation_memory",
+          "ollama_streaming",
+          "mcp_protocol"
+        ],
+        "q13": [
+          "citations",
+          "document_formats"
+        ],
+        "q14": [
+          "security",
+          "vector_store",
+          "document_formats"
+        ],
+        "q15": [
+          "security",
+          "document_formats"
+        ],
+        "q16": [
+          "evaluation",
+          "document_formats",
+          "hybrid_rrf"
+        ],
+        "q17": [
+          "hybrid_rrf",
+          "citations",
+          "document_formats"
+        ],
+        "q18": [
+          "citations",
+          "document_formats",
+          "evaluation"
+        ]
+      }
+    },
+    {
+      "name": "hybrid",
+      "metrics": {
+        "hit_rate@3": 1.0,
+        "recall@3": 0.9722222222222222,
+        "mrr": 1.0
+      },
+      "latency_ms": {
+        "mean_ms": 76.0519155002031,
+        "median_ms": 77.81575850049194,
+        "p95_ms": 81.38947600036772
+      },
+      "rankings": {
+        "q01": [
+          "vector_store",
+          "security",
+          "cross_encoder"
+        ],
+        "q02": [
+          "vector_store",
+          "document_formats",
+          "security"
+        ],
+        "q03": [
+          "hybrid_rrf",
+          "document_formats",
+          "evaluation"
+        ],
+        "q04": [
+          "hybrid_rrf",
+          "evaluation",
+          "citations"
+        ],
+        "q05": [
+          "cross_encoder",
+          "document_formats",
+          "hybrid_rrf"
+        ],
+        "q06": [
+          "ollama_streaming",
+          "document_formats",
+          "conversation_memory"
+        ],
+        "q07": [
+          "mcp_protocol",
+          "security",
+          "ollama_streaming"
+        ],
+        "q08": [
+          "content_hash",
+          "vector_store",
+          "cross_encoder"
+        ],
+        "q09": [
+          "content_hash",
+          "document_formats",
+          "conversation_memory"
+        ],
+        "q10": [
+          "gpu_tuning",
+          "ollama_streaming",
+          "evaluation"
+        ],
+        "q11": [
+          "document_formats",
+          "ollama_streaming",
+          "cross_encoder"
+        ],
+        "q12": [
+          "conversation_memory",
+          "ollama_streaming",
+          "mcp_protocol"
+        ],
+        "q13": [
+          "citations",
+          "document_formats",
+          "evaluation"
+        ],
+        "q14": [
+          "security",
+          "vector_store",
+          "ollama_streaming"
+        ],
+        "q15": [
+          "security",
+          "citations",
+          "vector_store"
+        ],
+        "q16": [
+          "evaluation",
+          "hybrid_rrf",
+          "cross_encoder"
+        ],
+        "q17": [
+          "hybrid_rrf",
+          "citations",
+          "vector_store"
+        ],
+        "q18": [
+          "citations",
+          "evaluation",
+          "ollama_streaming"
+        ]
+      }
+    }
+  ],
+  "skipped_modes": []
+}

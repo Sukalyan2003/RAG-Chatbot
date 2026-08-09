@@ -31,10 +31,11 @@ def check_dependencies() -> Tuple[bool, List[str]]:
         ("pdfminer", "pdfminer.six"),
         ("bs4", "beautifulsoup4"),
         ("requests", "requests"),
+        ("faiss", "faiss-cpu"),
     ]
     
     optional_packages = [
-        ("sentence_transformers", "sentence-transformers (local embedding fallback)"),
+        ("sentence_transformers", "sentence-transformers (cross-encoder/local embeddings)"),
         ("openai", "openai (chat-completion compatible LLM fallback)"),
         ("docx", "python-docx"),
         ("mcp", "mcp (official MCP server implementation)"),
@@ -91,6 +92,16 @@ def check_configuration() -> Tuple[bool, List[str]]:
                         results.append(f"   MCP configuration found")
                     else:
                         results.append(f"  ️  MCP configuration missing (will use defaults)")
+                    vector_store = config.get("vector_store", {})
+                    if (
+                        vector_store.get("backend") == "faiss"
+                        and vector_store.get("index_type") == "flat"
+                        and vector_store.get("path")
+                    ):
+                        results.append("   FAISS vector-store configuration found")
+                    else:
+                        results.append("   Invalid or unsupported vector-store configuration")
+                        all_exist = False
                         
                 except json.JSONDecodeError as e:
                     results.append(f"   Invalid JSON: {e}")
@@ -109,6 +120,7 @@ def check_core_modules() -> Tuple[bool, List[str]]:
         ("src.core.final_rag_system", "Final RAG System"),
         ("src.core.llm_interface", "LLM Interface"),
         ("src.core.embedding_manager", "Embedding Manager"),
+        ("src.core.vector_store", "Vector Store"),
         ("src.core.document_processor", "Document Processor"),
         ("src.core.query_analyzer", "Query Analyzer"),
         ("src.core.conversation_manager", "Conversation Manager"),

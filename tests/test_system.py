@@ -8,6 +8,7 @@ document parsing, MCP metadata, and the core RAG flow.
 import asyncio
 import copy
 import json
+import pickle
 import sys
 import tempfile
 import types
@@ -160,11 +161,20 @@ class SystemTests(unittest.TestCase):
         with CONFIG.open("r", encoding="utf-8") as f:
             cls.config = json.load(f)
 
+    def setUp(self):
+        self._store_temp_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self._store_temp_dir.cleanup)
+        self.config = copy.deepcopy(type(self).config)
+        self.config["vector_store"]["path"] = str(
+            Path(self._store_temp_dir.name) / "vectors"
+        )
+
     def test_config_has_required_sections(self):
         required = {
             "llm",
             "embedding",
             "retrieval",
+            "vector_store",
             "system",
             "mcp",
             "roles",
@@ -173,6 +183,11 @@ class SystemTests(unittest.TestCase):
             "performance",
         }
         self.assertTrue(required.issubset(self.config))
+        self.assertFalse(self.config["retrieval"]["rerank_results"])
+        self.assertEqual(
+            "cross_encoder",
+            self.config["retrieval"]["reranker_provider"],
+        )
 
     def test_input_validation_rejects_unsafe_content(self):
         from core.utils import validate_input
@@ -246,6 +261,7 @@ class SystemTests(unittest.TestCase):
             }
             config["system"]["cache_embeddings"] = False
             config["system"]["enable_streaming"] = False
+            config["retrieval"]["rerank_results"] = False
 
             with patch("requests.post", side_effect=fake_ollama_post):
                 chatbot = FinalRAGChatbot(config_path=str(CONFIG), custom_config=config)
@@ -258,7 +274,39 @@ class SystemTests(unittest.TestCase):
         self.assertIn("simulated intelligence", response)
         self.assertIn("**Sources**", response)
 
-    def test_cache_mismatch_rejected_on_load(self):
+    def test_vector_store_model_mismatch_clears_incompatible_vectors(self):
+        install_fake_numeric_modules()
+        from core.embedding_manager import EmbeddingManager
+
+        config = copy.deepcopy(self.config)
+        config["embedding"]["provider"] = "ollama"
+        config["embedding"]["model"] = "first-model"
+
+        manager = EmbeddingManager(config)
+        with patch("requests.post", side_effect=fake_ollama_post):
+            self.assertTrue(
+                manager.add_documents(
+                    [{"content": "artificial intelligence", "metadata": {}}]
+                )
+            )
+        self.assertEqual(1, manager.vector_store.count())
+
+        changed = copy.deepcopy(config)
+        changed["embedding"]["model"] = "second-model"
+        reloaded = EmbeddingManager(changed)
+
+        self.assertTrue(reloaded.vector_store.compatibility_reset)
+        self.assertEqual(0, reloaded.vector_store.count())
+        self.assertEqual([], reloaded.documents)
+        store_path = Path(config["vector_store"]["path"])
+        self.assertTrue(
+            (store_path / "store.sqlite.incompatible.bak").exists()
+        )
+        self.assertTrue(
+            (store_path / "store.faiss.incompatible.bak").exists()
+        )
+
+    def test_vector_store_reloads_successfully(self):
         install_fake_numeric_modules()
         from core.embedding_manager import EmbeddingManager
 
@@ -267,42 +315,16 @@ class SystemTests(unittest.TestCase):
         config["embedding"]["model"] = "configured-model"
 
         manager = EmbeddingManager(config)
-        manager.documents = [{"content": "x", "metadata": {}}]
-        cached_data = {
-            "schema_version": 1,
-            "model_name": "different-model",
-            "dim": 3,
-            "documents": [{"content": "x", "metadata": {}}],
-            "embeddings": [[0.1, 0.2, 0.3]],
-        }
+        with patch("requests.post", side_effect=fake_ollama_post):
+            self.assertTrue(
+                manager.add_documents(
+                    [{"content": "artificial intelligence", "metadata": {}}]
+                )
+            )
 
-        loaded = manager.load_cached_embeddings(cached_data)
-
-        self.assertFalse(loaded)
-        self.assertEqual(0, len(manager.documents))
-        self.assertIsNone(manager.embeddings)
-
-    def test_cache_match_loads_successfully(self):
-        install_fake_numeric_modules()
-        from core.embedding_manager import EmbeddingManager
-
-        config = copy.deepcopy(self.config)
-        config["embedding"]["provider"] = "ollama"
-        config["embedding"]["model"] = "configured-model"
-
-        manager = EmbeddingManager(config)
-        cached_data = {
-            "schema_version": 1,
-            "model_name": "configured-model",
-            "dim": 3,
-            "documents": [{"content": "x", "metadata": {}}],
-            "embeddings": [[0.1, 0.2, 0.3]],
-        }
-
-        loaded = manager.load_cached_embeddings(cached_data)
-
-        self.assertTrue(loaded)
-        self.assertEqual(1, len(manager.documents))
+        reloaded = EmbeddingManager(config)
+        self.assertEqual(1, reloaded.vector_store.count())
+        self.assertEqual("artificial intelligence", reloaded.documents[0]["content"])
 
     def test_content_hash_dedup_skips_identical_chunk(self):
         install_fake_numeric_modules()
@@ -332,9 +354,18 @@ class SystemTests(unittest.TestCase):
         install_fake_numeric_modules()
         from core.embedding_manager import EmbeddingManager
 
+        class FakeCrossEncoder:
+            def __init__(self, model_name, device):
+                self.model_name = model_name
+                self.device = device
+
+            def predict(self, pairs):
+                return [float(index) for index, _ in enumerate(pairs)]
+
         config = copy.deepcopy(self.config)
         config["embedding"]["provider"] = "ollama"
         config["retrieval"]["rerank_results"] = True
+        config["retrieval"]["reranker_provider"] = "cross_encoder"
         config["retrieval"]["rerank_oversample_factor"] = 4
         config["retrieval"]["similarity_threshold"] = 0.0
 
@@ -347,7 +378,9 @@ class SystemTests(unittest.TestCase):
             for i in range(6)
         ]
 
-        with patch("requests.post", side_effect=fake_ollama_post):
+        with patch("requests.post", side_effect=fake_ollama_post), patch(
+            "core.embedding_manager.CrossEncoder", FakeCrossEncoder
+        ):
             self.assertTrue(manager.add_documents(docs))
             calls = {"count": 0}
 
@@ -367,6 +400,83 @@ class SystemTests(unittest.TestCase):
         self.assertEqual(1, calls["count"])
         self.assertGreater(calls["candidate_count"], 2)
         self.assertLessEqual(len(results), 2)
+        self.assertTrue(all("rerank_score" in result for result in results))
+
+    def test_cross_encoder_reranker_orders_by_model_score(self):
+        install_fake_numeric_modules()
+        from core.embedding_manager import EmbeddingManager
+
+        class FakeCrossEncoder:
+            instances = 0
+
+            def __init__(self, model_name, device):
+                self.model_name = model_name
+                self.device = device
+                FakeCrossEncoder.instances += 1
+
+            def predict(self, pairs):
+                self.pairs = pairs
+                return [0.1, 0.9, 0.4]
+
+        config = copy.deepcopy(self.config)
+        config["embedding"]["provider"] = "ollama"
+        config["retrieval"]["rerank_results"] = True
+        config["retrieval"]["reranker_provider"] = "cross_encoder"
+        config["retrieval"]["reranker_max_pairs"] = 3
+
+        candidates = [
+            {"content": "first", "metadata": {"source": "first.txt"}},
+            {"content": "best", "metadata": {"source": "best.txt"}},
+            {"content": "middle", "metadata": {"source": "middle.txt"}},
+        ]
+
+        with patch("core.embedding_manager.CrossEncoder", FakeCrossEncoder):
+            manager = EmbeddingManager(config)
+            reranked = manager.rerank_results(candidates, "test query")
+            manager.rerank_results(candidates, "second query")
+
+        self.assertEqual(
+            ["best.txt", "middle.txt", "first.txt"],
+            [doc["metadata"]["source"] for doc in reranked],
+        )
+        self.assertEqual([0.9, 0.4, 0.1], [doc["rerank_score"] for doc in reranked])
+        self.assertEqual(1, FakeCrossEncoder.instances)
+
+    def test_cross_encoder_load_failure_uses_heuristic_fallback(self):
+        install_fake_numeric_modules()
+        from core.embedding_manager import EmbeddingManager
+
+        class FailingCrossEncoder:
+            def __init__(self, model_name, device):
+                raise RuntimeError("model unavailable")
+
+        config = copy.deepcopy(self.config)
+        config["embedding"]["provider"] = "ollama"
+        config["retrieval"]["rerank_results"] = True
+        config["retrieval"]["reranker_provider"] = "cross_encoder"
+        candidates = [
+            {
+                "content": "short",
+                "similarity_score": 0.1,
+                "metadata": {"source": "short.txt", "type": "web"},
+            },
+            {
+                "content": "The test query appears in this longer passage.",
+                "similarity_score": 0.1,
+                "metadata": {"source": "long.txt", "type": "pdf"},
+            },
+        ]
+
+        with patch("core.embedding_manager.CrossEncoder", FailingCrossEncoder):
+            manager = EmbeddingManager(config)
+            with self.assertLogs("core.embedding_manager", level="WARNING") as logs:
+                reranked = manager.rerank_results(candidates, "test query")
+
+        self.assertIs(candidates, reranked)
+        self.assertEqual("short.txt", reranked[0]["metadata"]["source"])
+        self.assertTrue(
+            any("preserving retrieval order" in message for message in logs.output)
+        )
 
     def test_mcp_load_documents_emits_progress_notifications(self):
         install_fake_numeric_modules()
@@ -541,6 +651,7 @@ class SystemTests(unittest.TestCase):
             }
             config["system"]["cache_embeddings"] = False
             config["system"]["enable_streaming"] = True
+            config["retrieval"]["rerank_results"] = False
 
             with patch("requests.post", side_effect=fake_post):
                 chatbot = FinalRAGChatbot(config_path=str(CONFIG), custom_config=config)
@@ -755,7 +866,103 @@ class SystemTests(unittest.TestCase):
         self.assertIn("dense_hit.txt", dense_sources)
         self.assertNotIn("lexical_hit.txt", dense_sources)
 
-    def test_clear_documents_removes_persisted_cache(self):
+    def test_vector_store_delete_removes_chunk_from_query(self):
+        install_fake_numeric_modules()
+        from core.embedding_manager import EmbeddingManager
+
+        config = copy.deepcopy(self.config)
+        config["embedding"]["provider"] = "ollama"
+        manager = EmbeddingManager(config)
+        documents = [
+            {
+                "content": "artificial intelligence alpha",
+                "metadata": {"source": "alpha.txt"},
+            },
+            {
+                "content": "machine learning beta",
+                "metadata": {"source": "beta.txt"},
+            },
+            {
+                "content": "unrelated gamma",
+                "metadata": {"source": "gamma.txt"},
+            },
+        ]
+        with patch("requests.post", side_effect=fake_ollama_post):
+            self.assertTrue(manager.add_documents(documents))
+            before = manager.retrieve_documents(
+                "machine learning", max_results=3, threshold=0.0
+            )
+            self.assertEqual(1, manager.remove_documents("beta.txt"))
+            after = manager.retrieve_documents(
+                "machine learning", max_results=3, threshold=0.0
+            )
+
+        self.assertIn(
+            "beta.txt", {doc["metadata"]["source"] for doc in before}
+        )
+        self.assertNotIn(
+            "beta.txt", {doc["metadata"]["source"] for doc in after}
+        )
+
+    def test_vector_store_upsert_replaces_existing_chunk(self):
+        install_fake_numeric_modules()
+        from core.vector_store import FaissVectorStore
+
+        store = FaissVectorStore(
+            path=self.config["vector_store"]["path"],
+            model_name="configured-model",
+        )
+        original = {
+            "chunk_id": "stable-id",
+            "content_hash": "old-hash",
+            "content": "old content",
+            "metadata": {"source": "old.txt"},
+        }
+        replacement = {
+            "chunk_id": "stable-id",
+            "content_hash": "new-hash",
+            "content": "new content",
+            "metadata": {"source": "new.txt"},
+        }
+
+        store.upsert([original], [[1.0, 0.0]])
+        store.upsert([replacement], [[0.0, 1.0]])
+
+        self.assertEqual(store.count(), 1)
+        result = store.query([0.0, 1.0], 1)[0]
+        self.assertEqual(result["content"], "new content")
+        self.assertEqual(result["metadata"]["source"], "new.txt")
+
+    def test_pickle_migration_imports_and_archives_trusted_cache(self):
+        install_fake_numeric_modules()
+        from core.vector_store import FaissVectorStore
+        from scripts.migrate_pickle_to_faiss import migrate_pickle
+
+        temp_path = Path(self._store_temp_dir.name)
+        cache_path = temp_path / "embeddings_cache.pkl"
+        store_path = temp_path / "migrated"
+        payload = {
+            "schema_version": 1,
+            "model_name": "legacy-model",
+            "dim": 3,
+            "documents": [
+                {"content": "alpha", "metadata": {"source": "a.txt"}},
+                {"content": "beta", "metadata": {"source": "b.txt"}},
+            ],
+            "embeddings": [[1.0, 0.0, 0.1], [0.0, 1.0, 0.1]],
+        }
+        with cache_path.open("wb") as cache_file:
+            pickle.dump(payload, cache_file)
+
+        imported = migrate_pickle(cache_path, store_path)
+        store = FaissVectorStore(str(store_path), "legacy-model")
+
+        self.assertEqual(2, imported)
+        self.assertEqual(2, store.count())
+        self.assertFalse(cache_path.exists())
+        self.assertTrue(cache_path.with_suffix(".pkl.bak").exists())
+
+    def test_clear_documents_removes_persisted_vector_store(self):
         install_fake_numeric_modules()
         from core.final_rag_system import FinalRAGChatbot
 
@@ -782,13 +989,16 @@ class SystemTests(unittest.TestCase):
             with patch("requests.post", side_effect=fake_ollama_post):
                 chatbot = FinalRAGChatbot(config_path=str(CONFIG), custom_config=config)
                 self.assertTrue(chatbot.load_documents(str(docs_dir)))
-                cache_path = Path(config["paths"]["embeddings_dir"]) / "embeddings_cache.pkl"
-                self.assertTrue(cache_path.exists())
+                store_path = Path(config["vector_store"]["path"])
+                self.assertTrue((store_path / "store.sqlite").exists())
+                self.assertTrue((store_path / "store.faiss").exists())
 
                 result = chatbot.clear_documents(delete_cache=True)
 
         self.assertEqual(0, result["documents_loaded"])
         self.assertTrue(result["cache_deleted"])
+        self.assertFalse((store_path / "store.sqlite").exists())
+        self.assertFalse((store_path / "store.faiss").exists())
 
 
 if __name__ == "__main__":

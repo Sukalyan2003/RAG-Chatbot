@@ -6,6 +6,7 @@ scikit-learn
 numpy
 pandas
 rank-bm25     # BM25 sparse retriever for hybrid retrieval
+faiss-cpu     # Persistent dense vector index
 
 # Ollama integration
 requests      # HTTP requests
@@ -35,6 +36,6 @@ psutil       # System monitoring
 python-multipart
 
 # Optional providers:
-# - sentence-transformers  # local embedding fallback
+# - sentence-transformers  # cross-encoder reranking or local embeddings
 # - openai                 # chat-completion compatible LLM fallback
 # - mcp-requirements.txt   # optional MCP/HTTP transport packages

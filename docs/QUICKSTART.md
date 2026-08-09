@@ -25,7 +25,7 @@ ollama pull qwen3:4b-instruct          # default chat model
 ollama pull qwen3-embedding:0.6b       # default embedding model
 ```
 
-You can change the models in `config/config.json` (`llm.model`, `embedding.model`). Changing `embedding.model` automatically invalidates the persisted cache on next start; the cache header stores the model name and vector dimension and refuses to load a mismatched cache.
+You can change the models in `config/config.json` (`llm.model`, `embedding.model`). Changing `embedding.model` backs up and resets the incompatible FAISS/SQLite store on next start; re-ingest the documents afterward. Existing incompatible backups are not overwritten.
 
 ## 4. Verify the Install
 
@@ -115,8 +115,18 @@ python src/examples/mcp_examples.py --interactive   # MCP demo loop
 - **`Ollama service check failed`** - start `ollama serve`, confirm the URL in `config/config.json`, and pull the configured models.
 - **`requests package required`** - the active venv is missing core deps; rerun `pip install -r requirements.txt`.
 - **`Sentence transformers not available`** - only required if you switched `embedding.provider` to `sentence_transformers`; `pip install sentence-transformers` or switch back to `ollama`.
-- **Stale embeddings** - delete `data/embeddings/embeddings_cache.pkl` or call `chatbot.clear_documents(delete_cache=True)`. A model-mismatch cache is auto-rejected on load with a `WARNING` log, but you still need to re-ingest the documents.
+- **Stale embeddings** - call `chatbot.clear_documents(delete_cache=True)` or remove `data/embeddings/store.faiss` and `store.sqlite` while the app is stopped, then re-ingest.
 - **Logs** - daily files under `data/logs/rag_system_YYYYMMDD.log`. Bump `system.log_level` to `DEBUG` for verbose tracing.
+
+### Migrating the legacy pickle
+
+If this installation has `data/embeddings/embeddings_cache.pkl`, migrate it once before ingesting new documents:
+
+```bash
+python scripts/migrate_pickle_to_faiss.py
+```
+
+Only migrate a pickle created by this application in a trusted environment: loading an untrusted pickle can execute code. The script verifies the imported count before renaming the original to `embeddings_cache.pkl.bak`, and refuses to overwrite an existing backup or non-empty target store.
 
 ## 10b. Tuning for small GPUs (≤ 4 GB VRAM)
 
@@ -165,4 +175,7 @@ bot = FinalRAGChatbot(custom_config={
 
 ---
 
-Next stops: [MCP_QUICKSTART.md](MCP_QUICKSTART.md) for the MCP path, [STREAMLIT_GUIDE.md](STREAMLIT_GUIDE.md) for the UI, [INTERVIEW.md](INTERVIEW.md) for deep Q&A.
+Next stops: [MCP_QUICKSTART.md](MCP_QUICKSTART.md) for the MCP path,
+[STREAMLIT_GUIDE.md](STREAMLIT_GUIDE.md) for the UI, and the
+[interview Q&A](<../../INTERVIEW Prep for RAG Chatbot.md>) for deeper design
+discussion.

@@ -1,0 +1,92 @@
+[
+  {
+    "id": "q01",
+    "query": "How can the FAISS index be rebuilt if its file disappears?",
+    "relevant_ids": ["vector_store"]
+  },
+  {
+    "id": "q02",
+    "query": "What does IndexFlatIP store and search?",
+    "relevant_ids": ["vector_store"]
+  },
+  {
+    "id": "q03",
+    "query": "Why use rrf_k instead of adding BM25 and cosine scores?",
+    "relevant_ids": ["hybrid_rrf"]
+  },
+  {
+    "id": "q04",
+    "query": "Which two retrieval signals are fused?",
+    "relevant_ids": ["hybrid_rrf"]
+  },
+  {
+    "id": "q05",
+    "query": "Is sentence-transformers required for normal ranking?",
+    "relevant_ids": ["cross_encoder"]
+  },
+  {
+    "id": "q06",
+    "query": "When is the Sources block appended during token streaming?",
+    "relevant_ids": ["ollama_streaming"]
+  },
+  {
+    "id": "q07",
+    "query": "Why must MCP logs go to stderr rather than stdout?",
+    "relevant_ids": ["mcp_protocol"]
+  },
+  {
+    "id": "q08",
+    "query": "What prevents an unchanged chunk from being embedded twice?",
+    "relevant_ids": ["content_hash"]
+  },
+  {
+    "id": "q09",
+    "query": "What is the content_hash algorithm?",
+    "relevant_ids": ["content_hash"]
+  },
+  {
+    "id": "q10",
+    "query": "Which q8_0 and num_ctx settings help a small GPU?",
+    "relevant_ids": ["gpu_tuning"]
+  },
+  {
+    "id": "q11",
+    "query": "Can the chatbot ingest Markdown, CSV, and web pages?",
+    "relevant_ids": ["document_formats"]
+  },
+  {
+    "id": "q12",
+    "query": "Does chat history survive a process restart?",
+    "relevant_ids": ["conversation_memory"]
+  },
+  {
+    "id": "q13",
+    "query": "Are citations exact page and character span pointers?",
+    "relevant_ids": ["citations"]
+  },
+  {
+    "id": "q14",
+    "query": "Why may only a trusted embeddings_cache.pkl be migrated?",
+    "relevant_ids": ["security"]
+  },
+  {
+    "id": "q15",
+    "query": "Which files must not be committed to version control?",
+    "relevant_ids": ["security"]
+  },
+  {
+    "id": "q16",
+    "query": "What retrieval quality metrics does the benchmark report?",
+    "relevant_ids": ["evaluation"]
+  },
+  {
+    "id": "q17",
+    "query": "How are semantic and exact identifier matches combined?",
+    "relevant_ids": ["hybrid_rrf"]
+  },
+  {
+    "id": "q18",
+    "query": "What are the current limitations around conversations and citations?",
+    "relevant_ids": ["conversation_memory", "citations"]
+  }
+]
