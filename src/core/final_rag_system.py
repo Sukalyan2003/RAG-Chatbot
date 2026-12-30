@@ -18,9 +18,10 @@ Features:
 import json
 import os
 import logging
-import asyncio
 import re
 from typing import Callable, Dict, Iterator, List, Optional, Any, Union
+
+NOT_COVERED = "The provided documents do not cover this."
 
 # (stage, current, total) progress callback signature shared across the engine.
 ProgressCallback = Callable[[str, Optional[int], Optional[int]], None]
@@ -34,15 +35,17 @@ def _safe_report(callback: Optional[ProgressCallback], stage: str, current: Opti
         callback(stage, current, total)
     except Exception:
         logger.debug("Progress callback raised; ignoring", exc_info=True)
-from datetime import datetime, timedelta
+from datetime import datetime
 from pathlib import Path
 
 # Import custom modules. The fallback keeps direct script execution working.
 try:
+    from .answer_checks import citation_pages, ranking_note, table_order, unsupported_numbers
     from .document_processor import DocumentProcessor
     from .embedding_manager import EmbeddingManager
     from .llm_interface import LLMInterface
     from .query_analyzer import QueryAnalyzer
+    from .question_scope import choose_passages, is_greeting, search_text
     from .conversation_manager import ConversationManager
     from .utils import (
         setup_logging,
@@ -54,10 +57,12 @@ try:
 except ImportError:
     if __package__:
         raise
+    from answer_checks import citation_pages, ranking_note, table_order, unsupported_numbers
     from document_processor import DocumentProcessor
     from embedding_manager import EmbeddingManager
     from llm_interface import LLMInterface
     from query_analyzer import QueryAnalyzer
+    from question_scope import choose_passages, is_greeting, search_text
     from conversation_manager import ConversationManager
     from utils import (
         setup_logging,
@@ -92,6 +97,7 @@ class FinalRAGChatbot:
         self._start_time = datetime.now()
         self.last_error = ""
         self.last_load_summary = ""
+        self._last_passages: List[Dict] = []
         
         # Setup logging
         setup_logging(self.config["system"]["log_level"], self.config["paths"]["logs_dir"])
@@ -321,6 +327,8 @@ class FinalRAGChatbot:
 
         try:
             self.last_error = ""
+            self.last_truncated = False
+            self.last_sources, self.last_citation_pages = [], []
             if hasattr(self.llm_interface, "last_error"):
                 self.llm_interface.last_error = ""
 
@@ -329,6 +337,12 @@ class FinalRAGChatbot:
             # Validate input
             if not validate_input(query, self.config):
                 return "Sorry, your query contains invalid content. Please try again."
+
+            if is_greeting(query):
+                names = [f"- {doc['document']}" for doc in self.get_document_summaries()]
+                _safe_report(progress_callback, "done", None, None)
+                return ("Hello. Ask me about these documents:\n\n" + "\n".join(names)) if names else (
+                    "Hello. Add a document first, then ask me about it.")
 
             # Check role permissions
             if not self._check_permissions(query):
@@ -341,28 +355,33 @@ class FinalRAGChatbot:
 
             _safe_report(progress_callback, "analyzing", None, None)
 
-            # Analyze query
-            analyzed_query = self.query_analyzer.analyze_query(query, self.role)
-
             _safe_report(progress_callback, "retrieving", None, self.config["retrieval"]["max_results"])
 
-            # Retrieve relevant documents
-            relevant_docs = self.embedding_manager.retrieve_documents(
-                analyzed_query,
-                max_results=self.config["retrieval"]["max_results"],
+            # Search with the user's own words: text added for the model only blurs the match.
+            conversation_context = self.conversation_manager.get_context(self.role)
+            chunks = self.embedding_manager.documents
+            searched = search_text(query, [item["query"] for item in conversation_context])
+            ranked = self.embedding_manager.retrieve_documents(
+                searched,
+                max_results=max(self.config["retrieval"]["max_results"], 20),
                 threshold=self.config["retrieval"]["similarity_threshold"]
             )
+            relevant_docs = choose_passages(query, chunks, ranked, self.config["retrieval"]["max_results"],
+                                            self._context_budget(),
+                                            self._last_passages if searched != query else None) if ranked else []
+            self._last_passages = relevant_docs
 
             _safe_report(progress_callback, "retrieving", len(relevant_docs), self.config["retrieval"]["max_results"])
+
+            if not chunks:
+                _safe_report(progress_callback, "done", None, None)
+                return "There are no documents yet. Add one under Documents, then ask again."
 
             if not relevant_docs:
                 _safe_report(progress_callback, "done", None, None)
                 return "I couldn't find any relevant information to answer your question. Please try rephrasing or asking about something else."
 
             _safe_report(progress_callback, "context", None, None)
-
-            # Get conversation context
-            conversation_context = self.conversation_manager.get_context(self.role)
 
             # Generate response
             if stream is None:
@@ -406,7 +425,7 @@ class FinalRAGChatbot:
             self.last_error = str(e)
             logger.error(f"Error processing query: {e}")
             self.stats["errors"] += 1
-            return "I encountered an error while processing your request. Please try again."
+            return f"This question could not be answered. {e}"
 
     def _check_permissions(self, query: str) -> bool:
         """Check if user has permission to access requested information."""
@@ -423,11 +442,8 @@ class FinalRAGChatbot:
         """Generate a standard response."""
         try:
             # Prepare context for LLM
-            document_content = "\n\n".join([doc["content"] for doc in relevant_docs])
-            conversation_history = "\n".join([
-                f"Q: {item['query']}\nA: {self._strip_source_attribution(item['response'])}"
-                for item in context[-3:]
-            ])
+            document_content = self._context_text(relevant_docs)
+            conversation_history = self._history_text(context)
             
             # Create system prompt based on role
             role_config = self.config["roles"].get(self.role, self.config["roles"]["User"])
@@ -436,7 +452,7 @@ class FinalRAGChatbot:
             
             # Generate response
             response = self.llm_interface.generate_response(
-                query=query,
+                query=self._question_text(query, relevant_docs),
                 context=document_content,
                 conversation_history=conversation_history,
                 system_prompt=system_prompt
@@ -446,11 +462,12 @@ class FinalRAGChatbot:
                 return sanitize_output(response)
             
             response = self._clean_response_text(response)
+            response += self._answer_notes(query, response, document_content)
 
             # Add source attribution if enabled
             if self.config["system"]["enable_source_attribution"]:
                 response = self._strip_source_attribution(response)
-                sources = self._format_sources(relevant_docs)
+                sources = self._format_sources(relevant_docs, response)
                 if sources:
                     response += f"\n\n---\n\n**Sources**\n{sources}"
             
@@ -476,11 +493,8 @@ class FinalRAGChatbot:
         in conversation history. ``<think>`` blocks are buffered and stripped
         from what reaches the consumer.
         """
-        document_content = "\n\n".join(doc["content"] for doc in relevant_docs)
-        conversation_history = "\n".join(
-            f"Q: {item['query']}\nA: {self._strip_source_attribution(item['response'])}"
-            for item in context[-3:]
-        )
+        document_content = self._context_text(relevant_docs)
+        conversation_history = self._history_text(context)
         role_config = self.config["roles"].get(self.role, self.config["roles"]["User"])
         system_prompt = self._create_system_prompt(role_config)
 
@@ -491,7 +505,7 @@ class FinalRAGChatbot:
 
         try:
             for chunk in self.llm_interface.generate_response(
-                query=query,
+                query=self._question_text(query, relevant_docs),
                 context=document_content,
                 conversation_history=conversation_history,
                 system_prompt=system_prompt,
@@ -509,14 +523,32 @@ class FinalRAGChatbot:
                     accumulated += visible
                     yield visible
 
+            self.last_truncated = getattr(self.llm_interface, "last_finish_reason", "") == "length"
             llm_error = getattr(self.llm_interface, "last_error", "")
+            if not accumulated.strip() and not llm_error:
+                # Some local model runs terminate a stream without visible text.
+                # Retry once without streaming; sources alone are not an answer.
+                fallback = self.llm_interface.generate_response(
+                    query=self._question_text(query, relevant_docs), context=document_content,
+                    conversation_history=conversation_history,
+                    system_prompt=system_prompt, stream=False,
+                )
+                if not isinstance(fallback, str) or not fallback.strip():
+                    raise RuntimeError("The model returned no answer. Please retry the question.")
+                accumulated = sanitize_output(fallback)
+                yield accumulated
+                llm_error = getattr(self.llm_interface, "last_error", "")
+            note = "" if llm_error else self._answer_notes(query, accumulated, document_content)
+            if note:
+                accumulated += note
+                yield note
             if not llm_error and attribution_enabled:
                 # Strip any trailing sources block the model produced before
                 # appending our own.
                 cleaned = self._strip_source_attribution(accumulated)
                 if cleaned != accumulated:
                     accumulated = cleaned
-                sources = self._format_sources(relevant_docs)
+                sources = self._format_sources(relevant_docs, accumulated)
                 if sources:
                     source_block = f"\n\n---\n\n**Sources**\n{sources}"
                     accumulated += source_block
@@ -585,44 +617,97 @@ class FinalRAGChatbot:
 
         return ("".join(visible_parts), "", in_think_block)
 
+    @staticmethod
+    def _answer_notes(query: str, answer: str, supplied: str) -> str:
+        """What code can settle about an answer: the true extreme of a table, and numbers no passage contains."""
+        return ranking_note(query, answer) + unsupported_numbers(answer, f"{supplied}\n{query}")
+
+    def _context_budget(self) -> int:
+        """Characters of passages that fit beside the instructions, the history and the answer.
+
+        Ollama silently drops the start of a prompt that is too long. 2.5 characters per token is
+        the low end measured on papers full of numbers and symbols.
+        """
+        llm = self.config["llm"]
+        window = llm.get("num_ctx", llm.get("context_window", 2048))
+        return max(1500, int((window - min(llm.get("max_tokens", 1500), window // 2) - 1000) * 2.5))
+
+    @staticmethod
+    def _context_text(relevant_docs: List[Dict]) -> str:
+        """Passages labelled with their document, so the model can tell documents apart."""
+        parts, current = [], None
+        for doc in relevant_docs:
+            meta = doc.get("metadata", {})
+            if meta.get("source") != current:
+                current = meta.get("source")
+                parts.append(f"=== [Doc {doc.get('doc_number', 1)}] {Path(str(current or 'Unknown')).name} ===")
+            page = f"(page {meta['page']})\n" if meta.get("page") else ""
+            parts.append(page + doc["content"])
+            if order := table_order(doc["content"]):
+                parts.append(order)
+        return "\n\n".join(parts)
+
+    @staticmethod
+    def _question_text(query: str, relevant_docs: List[Dict]) -> str:
+        """The question, plus what code already knows about it when it concerns whole documents."""
+        whole = max((doc.get("whole_documents", 0) for doc in relevant_docs), default=0)
+        if whole < 2:
+            if re.search(r"\btable\b(?! \d)", query, re.I):
+                return f"{query}\n\n(Give the values as a Markdown table, not bullets: a header row, then one row per item like | name | value |.)"
+            return query
+        return (f"{query}\n\n(All {whole} documents are supplied above, so this can be answered. Give each document its own "
+                "paragraph that opens with its short title in bold and says in two to four sentences what it contributes. "
+                "Then write a paragraph on how they fit together: what they share, where they "
+                "differ or pull against each other, and what a reader should conclude from all of them, even if their "
+                "subjects differ.)")
+
+    def _history_text(self, context: List[Dict]) -> str:
+        """The last exchanges, shortened: they explain what a follow-up refers to, not what is true."""
+        return "\n".join(f"Q: {item['query']}\nA: {self._strip_source_attribution(item['response'])[:500]}"
+                         for item in context[-3:])
+
     def _create_system_prompt(self, role_config: Dict) -> str:
         """Create system prompt based on role configuration."""
-        base_prompt = f"""
-        You are a helpful assistant with access to a knowledge base. 
-        Your role permissions: {', '.join(role_config.get('permissions', []))}
-        Response style: {role_config.get('response_length', 'concise')}
-        
-        Guidelines:
-        - Answer ONLY from the provided context. Do not supplement with general knowledge, training data, encyclopedic background, or "standard" definitions.
-        - If the context does not contain enough information to answer the question, reply exactly: "The provided documents do not cover this." and stop. Do not guess, do not fall back to general knowledge, and do not add a disclaimer pointing to outside sources.
-        - Never write phrases like "based on general knowledge", "as per standard principles", "according to NIST/ISO/textbooks", or similar - if it isn't in the context, it doesn't belong in the answer.
-        - But you can interpret the knowledge in the documents and connect the dots between them to answer questions, as long as you don't introduce unsupported information.
-        - Keep responses professional and respectful.
-        - Use readable Markdown: short paragraphs, bullet lists, and tables when helpful.
-        - Do not append your own source list; the system adds sources separately.
-        """
-        
-        if role_config.get('response_length') == 'brief':
-            base_prompt += "\n- Keep responses under 50 words unless explicitly asked for more detail"
-        elif role_config.get('response_length') == 'detailed':
-            base_prompt += "\n- Provide comprehensive and detailed responses with examples when appropriate"
-        
-        return base_prompt.strip()
+        prompt = f"""You answer questions about the user's documents, using only the passages supplied with each question.
 
-    def _format_sources(self, relevant_docs: List[Dict]) -> str:
-        """Format source attribution."""
-        sources = []
-        seen = set()
+Rules:
+- Every passage belongs to a numbered document, shown as [Doc N]. End every paragraph or bullet with the document it came from, written exactly like [Doc 2].
+- State facts, numbers and names exactly as the passages give them. Never add outside knowledge.
+- Never mix up documents. When a question covers several documents, take each one in turn, say what it contributes, then say how they relate, agree or differ. Comparing, connecting and summarising what the passages say is allowed. If the documents are about different subjects, say so plainly.
+- If the passages cover only part of the question, answer that part and name what is missing.
+- If the question assumes something the passages contradict, correct it first.
+- Before calling a value better, higher or lower than another, use the "Order calculated from this table" lines when they are given. They are exact.
+- Leave abbreviations as they are unless a supplied passage spells them out. Never guess what one stands for.
+- Only when the passages contain nothing relevant, reply exactly: "{NOT_COVERED}"
+
+Format: Markdown that is easy to scan. Start with one short paragraph that answers the question directly. Leave a blank line, then give the supporting details once: a bullet per item, dataset, document or symbol, each opening with its name in bold; or paragraphs of at most three sentences. Never write one long paragraph, and add no closing summary. When asked for a table, or when comparing three or more items, write a Markdown table with | between the columns, not bullets. Rank only rows of the same table: an ablation is not another method. Write formulas in LaTeX between $ signs. Do not add a list of sources; it is added for you.
+Length: {role_config.get('response_length', 'concise')}. A factual question needs one to four sentences."""
+        if role_config.get('response_length') == 'brief':
+            prompt += "\nKeep responses under 50 words unless asked for more detail."
+        elif role_config.get('response_length') == 'detailed':
+            prompt += "\nGive a thorough answer with examples from the passages."
+        return prompt
+
+    def _cited_sources(self, relevant_docs: List[Dict], answer: str = "") -> List[Dict]:
+        """The documents the answer cites, or every document read when it cites none."""
+        if answer.strip().startswith(NOT_COVERED) and len(answer.strip()) < len(NOT_COVERED) + 20:
+            return []
+        pages: Dict[tuple, set] = {}
         for doc in relevant_docs:
-            source = doc.get('metadata', {}).get('source', 'Unknown')
-            if source in seen:
-                continue
-            seen.add(source)
-            sources.append(f"- {self._display_source(source)}")
-            if len(sources) >= 3:
-                break
-        
-        return "\n".join(sources)
+            meta = doc.get('metadata', {})
+            pages.setdefault((doc.get('doc_number', 0), meta.get('source', 'Unknown')), set()).add(meta.get('page'))
+        cited = {int(n) for mark in re.findall(r"\[Docs?[^\]]*\]", answer, flags=re.IGNORECASE) for n in re.findall(r"\d+", mark)}
+        shown = [key for key in pages if key[0] in cited] or list(pages)
+        return [{"number": number, "source": source, "name": self._display_source(source),
+                 "pages": sorted(p for p in pages[(number, source)] if p)} for number, source in shown]
+
+    def _format_sources(self, relevant_docs: List[Dict], answer: str = "") -> str:
+        """The cited documents as a Markdown list; also kept as data for the web page's links."""
+        self.last_sources = self._cited_sources(relevant_docs, answer)
+        self.last_citation_pages = citation_pages(answer, relevant_docs)
+        return "\n".join("- " + (f"[{item['number']}] " if item["number"] else "") + item["name"]
+                         + (f" (read p. {', '.join(map(str, item['pages']))})" if item["pages"] else "")
+                         for item in self.last_sources)
 
     def _clean_response_text(self, response: Any) -> str:
         """Clean provider-specific noise while keeping markdown formatting."""
@@ -633,7 +718,9 @@ class FinalRAGChatbot:
     def _strip_source_attribution(self, response: Any) -> str:
         """Remove previously appended source blocks before reusing model output."""
         text = self._clean_response_text(response)
-        text = re.split(r"\s+(?:---\s+)?(?:\*\*)?Sources(?:\*\*)?:?", text, maxsplit=1, flags=re.IGNORECASE)[0].strip()
+        # Only a "Sources" heading on its own line; the word inside a sentence is part of the answer.
+        text = re.split(r"\n\s*(?:-{3,}\s*)?(?:#+\s*)?(?:\*\*)?Sources(?:\*\*)?:?(?:\*\*)?[ \t]*(?:\n|$)", text,
+                        maxsplit=1, flags=re.IGNORECASE)[0].strip()
         text = re.sub(
             r"\n\s*\*{0,2}Source(?:s)?\s*:\s*.*?\*{0,2}\s*$",
             "",
@@ -703,19 +790,8 @@ class FinalRAGChatbot:
     def clear_conversation(self):
         """Clear conversation history for current role."""
         self.conversation_manager.clear_history(self.role)
+        self._last_passages = []
         logger.info(f"Cleared conversation history for {self.role}")
-
-    def export_conversation(self, format: str = "json") -> Union[str, Dict]:
-        """Export conversation history."""
-        return self.conversation_manager.export_history(self.role, format)
-
-    def reset_system(self):
-        """Reset the entire system."""
-        logger.info("Resetting system...")
-        self.conversation_manager.clear_all_history()
-        self.clear_documents(delete_cache=True)
-        self.stats = {key: 0 for key in self.stats}
-        logger.info("System reset complete")
 
     def clear_documents(self, delete_cache: bool = True) -> Dict[str, Any]:
         """Clear documents and optionally remove persisted vector-store files."""
@@ -732,15 +808,6 @@ class FinalRAGChatbot:
             "cache_deleted": cache_deleted,
             "cache_path": cache_path,
         }
-
-    async def chat_async(self, query: str) -> str:
-        """Asynchronous version of chat method."""
-        if not self.config["performance"]["enable_async"]:
-            return self.chat(query)
-        
-        # Run in thread pool for CPU-bound operations
-        loop = asyncio.get_event_loop()
-        return await loop.run_in_executor(None, self.chat, query)
 
     def __enter__(self):
         """Context manager entry."""

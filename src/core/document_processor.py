@@ -16,17 +16,54 @@ import os
 import json
 import csv
 import logging
-from typing import List, Dict, Any, Union
+from collections import Counter
+from typing import List, Dict, Any, Tuple, Union
 from pathlib import Path
 import re
 
 # PDF processing
 try:
-    from pdfminer.high_level import extract_text
-    PDF_AVAILABLE = True
+    import pypdfium2
 except ImportError:
-    PDF_AVAILABLE = False
-    logging.warning("pdfminer not available, PDF processing disabled")
+    pypdfium2 = None
+try:
+    from pdfminer.high_level import extract_text
+except ImportError:
+    extract_text = None
+PDF_AVAILABLE = pypdfium2 is not None or extract_text is not None
+if not PDF_AVAILABLE:
+    logging.warning("no PDF reader available, PDF processing disabled")
+
+
+def read_pdf(file_path: str) -> str:
+    """PDF text with pages separated by form feeds.
+
+    pypdfium2 keeps table rows on one line and marks words hyphenated at a line end; pdfminer
+    lists a table column by column, so it is only the fallback.
+    """
+    if pypdfium2 is None:
+        return extract_text(file_path)
+    document = pypdfium2.PdfDocument(file_path)
+    try:
+        pages = [page.get_textpage().get_text_range().replace('\r\n', '\n').replace('\f', '\n') for page in document]
+    finally:
+        document.close()
+
+    # Drop running headers and footers: lines repeated on most pages, ignoring page numbers.
+    def shape(line):
+        return re.sub(r'\d+', '#', line.strip())
+    seen = Counter(s for page in pages for s in {shape(line) for line in page.split('\n')} if s)
+    if len(pages) >= 3:
+        repeated = {s for s, n in seen.items() if n > len(pages) / 2 and len(s) > 8}
+        pages = ['\n'.join(line for line in page.split('\n') if shape(line) not in repeated) for page in pages]
+    text = '\f'.join(pages)
+
+    # Rejoin words split at a line end, keeping the hyphen where the document also writes it mid-line.
+    def rejoin(match):
+        left, right = match.groups()
+        return f'{left}-{right}' if f'{left}-{right}'.lower() in lowered else left + right
+    lowered = text.lower()
+    return re.sub('(\\w+)\ufffe\\s*(\\w+)', rejoin, text).replace('\ufffe', '-')
 
 # DOCX processing
 try:
@@ -199,14 +236,14 @@ class DocumentProcessor:
             return []
             
         try:
-            content = extract_text(file_path)
-            chunks = self._split_text(content)
-            
+            content = read_pdf(file_path)
+
             documents = []
-            for i, chunk in enumerate(chunks):
+            for i, (start, end) in enumerate(self._split_spans(content)):
                 documents.append({
-                    'content': chunk,
+                    'content': content[start:end].replace('\f', '\n').strip(),
                     'metadata': {
+                        'page': content.count('\f', 0, start) + 1,
                         'source': file_path,
                         'type': 'pdf',
                         'chunk_id': i,
@@ -376,68 +413,38 @@ class DocumentProcessor:
             return []
 
     def _split_text(self, text: str) -> List[str]:
-        """
-        Split text into chunks with overlap.
-        Uses intelligent splitting at sentence boundaries when possible.
-        """
-        if len(text) <= self.chunk_size:
-            return [text]
-        
-        # Split into sentences first
-        sentences = re.split(r'(?<=[.!?])\s+', text)
-        
-        chunks = []
-        current_chunk = ""
-        
-        for sentence in sentences:
-            # If adding this sentence would exceed chunk size
-            if len(current_chunk) + len(sentence) > self.chunk_size:
-                if current_chunk:
-                    chunks.append(current_chunk.strip())
-                    
-                    # Start new chunk with overlap
-                    if self.chunk_overlap > 0:
-                        overlap_words = current_chunk.split()[-self.chunk_overlap:]
-                        current_chunk = ' '.join(overlap_words) + ' ' + sentence
-                    else:
-                        current_chunk = sentence
-                else:
-                    # Single sentence is too long, split it
-                    chunks.extend(self._split_long_sentence(sentence))
-                    current_chunk = ""
-            else:
-                current_chunk += ' ' + sentence if current_chunk else sentence
-        
-        # Add remaining chunk
-        if current_chunk:
-            chunks.append(current_chunk.strip())
-        
-        return [chunk for chunk in chunks if chunk.strip()]
+        """Split text into overlapping chunks at sentence boundaries."""
+        return [text[start:end].strip() for start, end in self._split_spans(text)]
 
-    def _split_long_sentence(self, sentence: str) -> List[str]:
-        """Split a sentence that's longer than chunk size."""
-        words = sentence.split()
-        chunks = []
-        current_chunk = []
-        current_length = 0
-        
-        for word in words:
-            if current_length + len(word) > self.chunk_size:
-                if current_chunk:
-                    chunks.append(' '.join(current_chunk))
-                    current_chunk = [word]
-                    current_length = len(word)
-                else:
-                    # Single word is too long
-                    chunks.append(word)
-            else:
-                current_chunk.append(word)
-                current_length += len(word) + 1  # +1 for space
-        
-        if current_chunk:
-            chunks.append(' '.join(current_chunk))
-        
-        return chunks
+    def _split_spans(self, text: str) -> List[Tuple[int, int]]:
+        """Character ranges of the chunks: at most ``chunk_size``, sharing at most ``chunk_overlap`` characters."""
+        if len(text) <= self.chunk_size:
+            return [(0, len(text))]
+
+        # Sentences, with any that are too long (tables, reference lists) cut at a line or word break.
+        units = []
+        for match in re.finditer(r'\S.*?(?:(?<=[.!?])(?=\s)|\Z)', text, flags=re.DOTALL):
+            start, end = match.span()
+            while end - start > self.chunk_size:
+                window = text[start:start + self.chunk_size]
+                cut = max(window.rfind('\n'), window.rfind(' ') if '\n' not in window[len(window) // 2:] else -1)
+                cut = start + (cut if cut > 0 else self.chunk_size)
+                units.append((start, cut))
+                start = cut
+            units.append((start, end))
+
+        spans, first = [], 0
+        for i in range(1, len(units) + 1):
+            if i < len(units) and units[i][1] - units[first][0] <= self.chunk_size:
+                continue
+            end = units[i - 1][1]
+            spans.append((units[first][0], end))
+            if i == len(units):
+                break
+            # Repeat the last sentences that fit in the overlap and still leave room for the next one.
+            first = next((j for j in range(first + 1, i) if end - units[j][0] <= self.chunk_overlap
+                          and units[i][1] - units[j][0] <= self.chunk_size), i)
+        return [(start, end) for start, end in spans if text[start:end].strip()]
 
     def _extract_content_from_json_item(self, item: Any) -> str:
         """Extract meaningful content from a JSON item."""
@@ -470,10 +477,3 @@ class DocumentProcessor:
                 parts.append(f"{key}: {value}")
         
         return '\n'.join(parts)
-
-    def get_supported_formats(self) -> List[str]:
-        """Get list of supported file formats."""
-        formats = list(self.supported_extensions.keys())
-        if WEB_AVAILABLE:
-            formats.append('web_url')
-        return formats

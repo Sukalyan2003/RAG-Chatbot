@@ -1,0 +1,59 @@
+{
+  "status": "passed",
+  "checks": [
+    {
+      "name": "Opens without a model or pre-created index",
+      "pass": true
+    },
+    {
+      "name": "Explicit refresh builds only synthetic current files",
+      "pass": true
+    },
+    {
+      "name": "Current and obsolete source notes remain distinguishable",
+      "pass": true
+    },
+    {
+      "name": "Search shows labelled source passages",
+      "pass": true
+    },
+    {
+      "name": "Citation exposes digest and exact character locators",
+      "pass": true
+    },
+    {
+      "name": "Layout fits 1440",
+      "pass": true
+    },
+    {
+      "name": "Layout fits 390",
+      "pass": true
+    },
+    {
+      "name": "Layout fits 320",
+      "pass": true
+    },
+    {
+      "name": "No-match result has an honest scope statement",
+      "pass": true
+    },
+    {
+      "name": "Retrieved Markdown and script tags remain literal text",
+      "pass": true
+    },
+    {
+      "name": "No external requests from page or retrieved text",
+      "pass": true
+    },
+    {
+      "name": "Clear removes stale results",
+      "pass": true
+    },
+    {
+      "name": "Uninitialized index is an error, not a no-match answer",
+      "pass": true
+    }
+  ],
+  "externalRequests": [],
+  "errors": []
+}

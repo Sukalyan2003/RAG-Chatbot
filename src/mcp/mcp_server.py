@@ -10,9 +10,8 @@ import json
 import asyncio
 import logging
 import sys
-import os
 from pathlib import Path
-from typing import Callable, Dict, List, Optional, Any, Union
+from typing import Callable, Dict, Optional, Any
 
 # Notification emitter signature: (method, params) -> None.
 NotifyFn = Callable[[str, Dict[str, Any]], None]
@@ -31,7 +30,6 @@ sys.path.append(str(Path(__file__).parent.parent))
 
 # Import our existing RAG system components
 from core.final_rag_system import FinalRAGChatbot
-from core.utils import setup_logging, validate_input
 
 logger = logging.getLogger(__name__)
 
@@ -280,7 +278,6 @@ class MCPProtocolHandler:
         """Handle chat tool call."""
         query = arguments.get("query", "")
         role = arguments.get("role", "User")
-        stream = arguments.get("stream", False)
 
         if not query:
             return "Error: Query parameter is required"

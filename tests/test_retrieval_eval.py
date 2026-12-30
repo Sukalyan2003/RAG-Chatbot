@@ -99,4 +99,28 @@ def test_report_shape_and_latency_summary():
     assert "| dense | 0.500 | 0.500 | 0.250 |" in report
     assert "do not establish general retrieval quality" in report
     assert json.loads(json.dumps(result)) == result
+    assert 'P50 ms' in report
+    assert latency_summary([1.0, 2.0, 3.0])['p50_ms'] == 2.0
+
+
+def test_no_answer_metrics_do_not_inflate_or_dilute_answerable_recall():
+    judgments = [
+        {'id': 'a', 'relevant_ids': ['document']},
+        {'id': 'b', 'relevant_ids': [], 'answerable': False},
+        {'id': 'c', 'relevant_ids': [], 'answerable': False},
+    ]
+    metrics = calculate_metrics(judgments, {'a': ['document'], 'b': [], 'c': ['irrelevant']}, 3)
+    assert metrics['recall@3'] == 1.0
+    assert metrics['no_answer_abstention_rate'] == 0.5
+    assert metrics['no_answer_false_hit_rate'] == 0.5
+
+
+@pytest.mark.parametrize('query', [
+    {'id': 'q', 'query': 'missing', 'relevant_ids': []},
+    {'id': 'q', 'query': 'missing', 'relevant_ids': ['a'], 'answerable': False},
+    {'id': 'q', 'query': 'missing', 'relevant_ids': [], 'answerable': 'false'},
+])
+def test_no_answer_labels_must_be_explicit_and_consistent(query):
+    with pytest.raises(ValueError):
+        validate_dataset([{'id': 'a', 'content': 'example'}], [query])
 

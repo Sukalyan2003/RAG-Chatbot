@@ -7,7 +7,6 @@ Final RAG Chatbot system.
 """
 
 import sys
-import os
 import json
 import argparse
 import subprocess

@@ -10,7 +10,7 @@ It handles prompt formatting, response generation, and error handling.
 """
 
 import logging
-from typing import Dict, Iterator, List, Optional, Any, Union
+from typing import Dict, Iterator, List, Any, Union
 import json
 
 try:
@@ -141,6 +141,7 @@ class LLMInterface:
         without try/except around the generator consumer.
         """
         self.last_error = ""
+        self.last_finish_reason = ""
         try:
             if self.provider == "ollama":
                 yield from self._call_ollama_stream(messages)
@@ -165,12 +166,13 @@ class LLMInterface:
         """Format the prompt with query and context."""
         prompt_parts = []
         
-        if conversation_history:
-            prompt_parts.append(f"Previous conversation:\n{conversation_history}\n")
-        
+        # Passages come first: a follow-up that reuses them lets the model skip re-reading them.
         if context:
             prompt_parts.append(f"Context information:\n{context}\n")
         
+        if conversation_history:
+            prompt_parts.append(f"Previous conversation:\n{conversation_history}\n")
+
         prompt_parts.append(f"Question: {query}")
         
         return "\n".join(prompt_parts)
@@ -221,6 +223,8 @@ class LLMInterface:
                 "model": self.llm_config["model"],
                 "messages": messages,
                 "stream": False,
+                "think": False,
+                "keep_alive": self.llm_config.get("keep_alive", "10m"),
                 "options": self._ollama_options(),
             },
             timeout=self.llm_config.get("timeout", 30),
@@ -247,6 +251,8 @@ class LLMInterface:
                 "model": self.llm_config["model"],
                 "messages": messages,
                 "stream": True,
+                "think": False,
+                "keep_alive": self.llm_config.get("keep_alive", "10m"),
                 "options": self._ollama_options(),
             },
             timeout=self.llm_config.get("timeout", 30),
@@ -270,6 +276,7 @@ class LLMInterface:
                     yield {"content": delta, "done": False}
 
                 if chunk.get("done"):
+                    self.last_finish_reason = chunk.get("done_reason", "")
                     for key in ("eval_count", "prompt_eval_count", "total_duration",
                                 "load_duration", "eval_duration", "prompt_eval_duration"):
                         if key in chunk:
@@ -279,264 +286,3 @@ class LLMInterface:
             response.close()
 
         yield {"content": "", "done": True, "stats": stats}
-
-    def check_relevance(self, query: str, summaries: Dict[str, str]) -> List[str]:
-        """
-        Check which documents are relevant to a query.
-        
-        Args:
-            query: User query
-            summaries: Dictionary of document IDs to summaries
-            
-        Returns:
-            List of relevant document IDs
-        """
-        try:
-            relevance_prompt = f"""
-            Based on the following query and document summaries, return a JSON list of document IDs 
-            that are relevant to answering the query.
-            
-            Query: {query}
-            
-            Document summaries:
-            {json.dumps(summaries, indent=2)}
-            
-            Return only a JSON list like: ["id1", "id2", "id3"]
-            Do not include any other text or explanation.
-            """
-            
-            messages = [{"role": "user", "content": relevance_prompt}]
-            response = self._call_llm(messages)
-            
-            try:
-                relevant_ids = json.loads(response.strip())
-                if isinstance(relevant_ids, list):
-                    return relevant_ids
-                else:
-                    logger.warning("LLM returned non-list response for relevance check")
-                    return []
-            except json.JSONDecodeError:
-                logger.warning("LLM returned invalid JSON for relevance check")
-                return []
-                
-        except Exception as e:
-            logger.error(f"Error checking relevance: {e}")
-            return []
-
-    def summarize_text(self, text: str, max_length: int = 200) -> str:
-        """
-        Generate a summary of the given text.
-        
-        Args:
-            text: Text to summarize
-            max_length: Maximum length of summary
-            
-        Returns:
-            Summary string
-        """
-        try:
-            prompt = f"""
-            Summarize the following text in {max_length} characters or less:
-            
-            {text}
-            
-            Summary:
-            """
-            
-            messages = [{"role": "user", "content": prompt}]
-            summary = self._call_llm(messages)
-            
-            return summary.strip()
-            
-        except Exception as e:
-            logger.error(f"Error summarizing text: {e}")
-            return text[:max_length] + "..." if len(text) > max_length else text
-
-    def extract_keywords(self, text: str, max_keywords: int = 10) -> List[str]:
-        """
-        Extract keywords from text.
-        
-        Args:
-            text: Text to extract keywords from
-            max_keywords: Maximum number of keywords
-            
-        Returns:
-            List of keywords
-        """
-        try:
-            prompt = f"""
-            Extract the {max_keywords} most important keywords from the following text.
-            Return them as a JSON list of strings.
-            
-            Text: {text}
-            
-            Keywords (JSON list):
-            """
-            
-            messages = [{"role": "user", "content": prompt}]
-            response = self._call_llm(messages)
-            
-            try:
-                keywords = json.loads(response.strip())
-                if isinstance(keywords, list):
-                    return keywords[:max_keywords]
-                else:
-                    return []
-            except json.JSONDecodeError:
-                # Fallback: split response by commas
-                return [kw.strip() for kw in response.split(',')[:max_keywords]]
-                
-        except Exception as e:
-            logger.error(f"Error extracting keywords: {e}")
-            return []
-
-    def classify_query(self, query: str, categories: List[str]) -> str:
-        """
-        Classify a query into one of the given categories.
-        
-        Args:
-            query: Query to classify
-            categories: List of possible categories
-            
-        Returns:
-            Best matching category
-        """
-        try:
-            prompt = f"""
-            Classify the following query into one of these categories: {', '.join(categories)}
-            
-            Query: {query}
-            
-            Return only the category name, no explanation.
-            """
-            
-            messages = [{"role": "user", "content": prompt}]
-            response = self._call_llm(messages).strip()
-            
-            # Find the best matching category
-            response_lower = response.lower()
-            for category in categories:
-                if category.lower() in response_lower:
-                    return category
-            
-            # If no exact match, return the first category as default
-            return categories[0] if categories else "general"
-            
-        except Exception as e:
-            logger.error(f"Error classifying query: {e}")
-            return categories[0] if categories else "general"
-
-    def generate_questions(self, text: str, num_questions: int = 3) -> List[str]:
-        """
-        Generate questions that can be answered by the given text.
-        
-        Args:
-            text: Text to generate questions for
-            num_questions: Number of questions to generate
-            
-        Returns:
-            List of questions
-        """
-        try:
-            prompt = f"""
-            Generate {num_questions} questions that can be answered using the following text.
-            Return the questions as a JSON list.
-            
-            Text: {text}
-            
-            Questions (JSON list):
-            """
-            
-            messages = [{"role": "user", "content": prompt}]
-            response = self._call_llm(messages)
-            
-            try:
-                questions = json.loads(response.strip())
-                if isinstance(questions, list):
-                    return questions[:num_questions]
-                else:
-                    return []
-            except json.JSONDecodeError:
-                # Fallback: split by line breaks and filter
-                lines = response.strip().split('\n')
-                questions = [line.strip() for line in lines if line.strip().endswith('?')]
-                return questions[:num_questions]
-                
-        except Exception as e:
-            logger.error(f"Error generating questions: {e}")
-            return []
-
-    def evaluate_answer(self, question: str, answer: str, context: str) -> Dict[str, Any]:
-        """
-        Evaluate the quality of an answer given the question and context.
-        
-        Args:
-            question: The original question
-            answer: The generated answer
-            context: The context used to generate the answer
-            
-        Returns:
-            Evaluation results dictionary
-        """
-        try:
-            prompt = f"""
-            Evaluate the following answer based on the question and context provided.
-            Rate the answer on a scale of 1-10 for accuracy, relevance, and completeness.
-            Return a JSON object with ratings and brief explanations.
-            
-            Question: {question}
-            Context: {context}
-            Answer: {answer}
-            
-            Return JSON format:
-            {{
-                "accuracy": <1-10>,
-                "relevance": <1-10>,
-                "completeness": <1-10>,
-                "overall": <1-10>,
-                "explanation": "<brief explanation>"
-            }}
-            """
-            
-            messages = [{"role": "user", "content": prompt}]
-            response = self._call_llm(messages)
-            
-            try:
-                evaluation = json.loads(response.strip())
-                return evaluation
-            except json.JSONDecodeError:
-                return {
-                    "accuracy": 5,
-                    "relevance": 5,
-                    "completeness": 5,
-                    "overall": 5,
-                    "explanation": "Unable to parse evaluation"
-                }
-                
-        except Exception as e:
-            logger.error(f"Error evaluating answer: {e}")
-            return {
-                "accuracy": 0,
-                "relevance": 0,
-                "completeness": 0,
-                "overall": 0,
-                "explanation": f"Error during evaluation: {e}"
-            }
-
-    def is_available(self) -> bool:
-        """Check if the LLM is available."""
-        try:
-            test_messages = [{"role": "user", "content": "Hello"}]
-            self._call_llm(test_messages)
-            return True
-        except Exception:
-            return False
-
-    def get_model_info(self) -> Dict[str, Any]:
-        """Get information about the current model."""
-        return {
-            "provider": self.provider,
-            "model": self.llm_config["model"],
-            "base_url": self.llm_config["base_url"],
-            "available": self.is_available()
-        }

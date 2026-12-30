@@ -25,10 +25,11 @@ def check_dependencies() -> Tuple[bool, List[str]]:
     """Check required dependencies."""
     required_packages = [
         ("numpy", "numpy"),
-        ("pandas", "pandas"),
-        ("streamlit", "streamlit"),
-        ("sklearn", "scikit-learn"),
-        ("pdfminer", "pdfminer.six"),
+        ("pypdfium2", "pypdfium2"),
+        ("fastapi", "fastapi"),
+        ("uvicorn", "uvicorn"),
+        ("markdown_it", "markdown-it-py"),
+        ("latex2mathml", "latex2mathml"),
         ("bs4", "beautifulsoup4"),
         ("requests", "requests"),
         ("faiss", "faiss-cpu"),
@@ -38,12 +39,6 @@ def check_dependencies() -> Tuple[bool, List[str]]:
         ("sentence_transformers", "sentence-transformers (cross-encoder/local embeddings)"),
         ("openai", "openai (chat-completion compatible LLM fallback)"),
         ("docx", "python-docx"),
-        ("mcp", "mcp (official MCP server implementation)"),
-        ("fastapi", "fastapi"),
-        ("uvicorn", "uvicorn"),
-        ("websockets", "websockets"),
-        ("httpx", "httpx"),
-        ("anyio", "anyio"),
     ]
     
     results = []
@@ -71,7 +66,6 @@ def check_configuration() -> Tuple[bool, List[str]]:
     config_files = [
         "config/config.json",
         "requirements.txt",
-        "mcp-requirements.txt"
     ]
     
     results = []
@@ -129,7 +123,6 @@ def check_core_modules() -> Tuple[bool, List[str]]:
     
     mcp_modules = [
         ("src.mcp.mcp_server", "MCP Server"),
-        ("src.mcp.client", "MCP Client"),
         ("src.mcp", "MCP Package"),
     ]
     
@@ -162,8 +155,7 @@ def check_file_structure() -> Tuple[bool, List[str]]:
         ("src/", "Source directory"),
         ("src/core/", "Core modules"),
         ("src/mcp/", "MCP modules"), 
-        ("src/ui/", "UI modules"),
-        ("src/examples/", "Examples"),
+        ("src/web/", "Web page"),
         ("config/", "Configuration"),
         ("data/", "Data directory"),
         ("docs/", "Documentation"),
@@ -172,10 +164,8 @@ def check_file_structure() -> Tuple[bool, List[str]]:
     required_files = [
         ("src/core/final_rag_system.py", "Main RAG system"),
         ("src/mcp/mcp_server.py", "MCP server"),
-        ("src/mcp/client.py", "MCP client"),
-        ("src/ui/streamlit_app_mcp.py", "MCP Streamlit app"),
-        ("start_mcp.ps1", "PowerShell launcher"),
-        ("launch_mcp_server.py", "Python launcher"),
+        ("src/web/server.py", "Web page"),
+        ("launch_mcp_server.py", "MCP launcher"),
     ]
     
     results = []
@@ -351,15 +341,13 @@ def main():
         print(" System Health Check: PASSED")
         print("\n Your Final RAG Chatbot MCP system is ready!")
         print("\n Quick Start:")
-        print("  1. Run: .\\start_mcp.ps1")
-        print("  2. Or: python src/examples/mcp_examples.py --interactive")
-        print("  3. Or: streamlit run src/ui/streamlit_app_mcp.py")
+        print("  python src/web/server.py --port 8512   then open http://127.0.0.1:8512")
     else:
         print("️  System Health Check: ISSUES FOUND")
         print("\n Please fix the issues above before proceeding.")
         print("\n For help, see:")
         print("  - docs/MCP_QUICKSTART.md")
-        print("  - docs/README.md")
+        print("  - README.md")
 
 if __name__ == "__main__":
     main()

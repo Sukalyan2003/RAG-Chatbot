@@ -9,13 +9,11 @@ The Model Context Protocol (MCP) layer exposes the RAG system as a JSON-RPC 2.0 
 - `notifications/progress` events for the long-running tools (`chat`, `load_documents`) when the caller supplies `_meta.progressToken` - see [Progress notifications](#progress-notifications) below.
 - Resources for conversation history (per role), the live config, and the document index.
 - A `system_prompt` prompt template that returns the role-conditioned system prompt the chatbot uses internally.
-- An async Python client (`MCPClient`) with a persistent reader that demuxes responses from progress notifications, and a higher-level wrapper (`MCPIntegratedRAG`) for in-process usage.
 
 ## Install
 
 ```bash
 pip install -r requirements.txt
-pip install -r mcp-requirements.txt   # only if you want HTTP / WebSocket transports
 ```
 
 The stdio server itself has no extra dependencies beyond the core requirements.
@@ -39,7 +37,7 @@ The stdio server itself has no extra dependencies beyond the core requirements.
 }
 ```
 
-Each role has an `mcp_tools` allowlist (see `config/config.json` and the table in [QUICKSTART.md](QUICKSTART.md)).
+Each role has an `mcp_tools` allowlist (see `config/config.json`).
 
 ## Starting the Server
 
@@ -50,10 +48,6 @@ python launch_mcp_server.py --config config/config.json --log-level INFO
 # Or invoke the server directly
 python src/mcp/mcp_server.py --config config/config.json
 
-# Windows / PowerShell - server + Streamlit
-.\start_mcp.ps1
-.\start_mcp.ps1 -ServerOnly
-.\start_mcp.ps1 -StreamlitOnly
 ```
 
 Logs go to stderr; stdout is reserved for JSON-RPC frames so a misbehaving log line cannot corrupt the protocol stream.
@@ -112,15 +106,6 @@ The server then emits zero or more notifications before the final response:
 | `load_documents` | `reading`, `chunking`, `dedup`, `embedding`, `storing`, `saving_cache` |
 | `chat` | `validating`, `analyzing`, `retrieving`, `context`, `generating`, `done` |
 
-The bundled `MCPClient` handles tokens internally - pass `progress_callback=(stage, current, total) -> None` to `chat` or `load_documents` and the persistent reader will route notifications to your callback.
-
-```python
-def on_progress(stage, current, total):
-    print(f"[{stage}] {current}/{total}")
-
-await client.load_documents("data/documents/", progress_callback=on_progress)
-```
-
 ## Resource Reference
 
 | URI | Payload |
@@ -131,52 +116,6 @@ await client.load_documents("data/documents/", progress_callback=on_progress)
 | `rag://conversations/guest` | Guest role history |
 | `rag://config` | Current `config/config.json` content |
 | `rag://documents/list` | One row per loaded source: `{document, type, chunks, source}` |
-
-## Python Client
-
-### High-level wrapper
-
-```python
-import asyncio
-from src.mcp.client import MCPIntegratedRAG
-
-async def main():
-    async with MCPIntegratedRAG(role="User") as rag:
-        print(await rag.chat("What is machine learning?"))
-        print(await rag.analyze_query("Explain transformers"))
-        print(await rag.search_documents("python", max_results=3))
-
-asyncio.run(main())
-```
-
-### Lower-level client
-
-```python
-import asyncio, sys
-from src.mcp.client import MCPClient
-
-async def main():
-    client = MCPClient([sys.executable, "src/mcp/mcp_server.py",
-                        "--config", "config/config.json"])
-    await client.start_server()
-    try:
-        print(await client.chat("Hello!"))
-        print(await client.get_stats())
-        print(await client.get_config())
-    finally:
-        await client.stop_server()
-
-asyncio.run(main())
-```
-
-### Drop-in replacement
-
-```python
-from src.mcp.client import FinalRAGChatbotMCP
-
-async with FinalRAGChatbotMCP(role="User") as rag:
-    print(await rag.chat("Hello"))
-```
 
 ## Wiring Into Other MCP Clients
 
@@ -201,12 +140,3 @@ If the client uses a different schema (top-level `mcp.servers` vs `mcpServers`, 
 - **Client hangs** - verify the server prints nothing to stdout except JSON-RPC. The client tolerates accidental log lines but a flood will look like a hang.
 - **`Method not found`** - check the spelling against the table above; only those methods are routed.
 - **Tool call returns "Error: Query parameter is required"** - confirm the `arguments` object includes the required field; some clients drop empty strings before sending.
-- **Bypass the server in tests** - set `use_mcp=False` on `MCPIntegratedRAG`; it falls back to a direct in-process `FinalRAGChatbot`.
-
-## Examples
-
-```bash
-python src/examples/mcp_examples.py --example client     # short scripted demo
-python src/examples/mcp_examples.py --example chat       # chat-only demo
-python src/examples/mcp_examples.py --interactive        # REPL against the server
-```

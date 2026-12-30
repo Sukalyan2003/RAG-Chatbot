@@ -37,8 +37,14 @@ def validate_dataset(corpus: Any, golden: Any) -> None:
         if not isinstance(item.get("query"), str) or not item["query"].strip():
             raise ValueError(f"Golden query {item.get('id')!r} needs non-empty query text")
         relevant = item.get("relevant_ids")
-        if not isinstance(relevant, list) or not relevant:
+        if not isinstance(relevant, list) or any(not isinstance(value, str) for value in relevant):
             raise ValueError(f"Golden query {item['id']!r} needs relevant_ids")
+        if 'answerable' in item and not isinstance(item['answerable'], bool):
+            raise ValueError("answerable must be a boolean when supplied")
+        if not relevant and item.get('answerable') is not False:
+            raise ValueError(f"Golden query {item['id']!r} needs relevant_ids or explicit answerable=false")
+        if relevant and item.get('answerable') is False:
+            raise ValueError("An unanswerable query must have empty relevant_ids")
         if len(relevant) != len(set(relevant)):
             raise ValueError(f"Golden query {item['id']!r} has duplicate relevant_ids")
         unknown = set(relevant) - corpus_ids
@@ -70,16 +76,22 @@ def corpus_hash(corpus: Sequence[Dict]) -> str:
 def calculate_metrics(
     judgments: Sequence[Dict], rankings: Dict[str, Sequence[str]], k: int
 ) -> Dict[str, float]:
-    """Calculate macro Hit Rate@K, Recall@K, and MRR."""
+    """Answerable-query Hit Rate/Recall/MRR; explicit no-answer cases separately."""
     if k <= 0:
         raise ValueError("k must be positive")
     hits: List[float] = []
     recalls: List[float] = []
     reciprocal_ranks: List[float] = []
+    abstentions: List[float] = []
 
     for judgment in judgments:
         relevant = set(judgment["relevant_ids"])
         ranked = list(rankings.get(judgment["id"], []))[:k]
+        if not relevant:
+            if judgment.get('answerable') is not False:
+                raise ValueError("Empty relevance labels require explicit answerable=false")
+            abstentions.append(float(not ranked))
+            continue
         matched = relevant.intersection(ranked)
         hits.append(float(bool(matched)))
         recalls.append(len(matched) / len(relevant))
@@ -89,11 +101,15 @@ def calculate_metrics(
         )
         reciprocal_ranks.append(1.0 / first_rank if first_rank else 0.0)
 
-    return {
-        f"hit_rate@{k}": statistics.fmean(hits),
-        f"recall@{k}": statistics.fmean(recalls),
-        "mrr": statistics.fmean(reciprocal_ranks),
+    metrics = {
+        f"hit_rate@{k}": statistics.fmean(hits) if hits else 0.0,
+        f"recall@{k}": statistics.fmean(recalls) if recalls else 0.0,
+        "mrr": statistics.fmean(reciprocal_ranks) if reciprocal_ranks else 0.0,
     }
+    if abstentions:
+        metrics['no_answer_abstention_rate'] = statistics.fmean(abstentions)
+        metrics['no_answer_false_hit_rate'] = 1 - metrics['no_answer_abstention_rate']
+    return metrics
 
 
 def latency_summary(latencies_ms: Sequence[float]) -> Dict[str, float]:
@@ -105,6 +121,7 @@ def latency_summary(latencies_ms: Sequence[float]) -> Dict[str, float]:
     return {
         "mean_ms": statistics.fmean(ordered),
         "median_ms": statistics.median(ordered),
+        "p50_ms": statistics.median(ordered),
         "p95_ms": ordered[p95_index],
     }
 
@@ -134,12 +151,13 @@ def render_markdown(result: Dict[str, Any]) -> str:
         "",
         f"- Model: `{result['provenance']['model']}`",
         f"- Provider: `{result['provenance']['provider']}`",
+        f"- Recorded run: {result['provenance'].get('generated_at', 'not recorded')}",
         f"- Corpus SHA-256: `{result['provenance']['corpus_sha256']}`",
         f"- Queries: {result['query_count']}",
         f"- Top K: {top_k}",
         "",
-        "| Mode | Hit Rate@K | Recall@K | MRR | Mean ms | P95 ms |",
-        "|---|---:|---:|---:|---:|---:|",
+        "| Mode | Hit Rate@K | Recall@K | MRR | Mean ms | P50 ms | P95 ms |",
+        "|---|---:|---:|---:|---:|---:|---:|",
     ]
     for mode in result["modes"]:
         metrics = mode["metrics"]
@@ -147,7 +165,8 @@ def render_markdown(result: Dict[str, Any]) -> str:
         lines.append(
             f"| {mode['name']} | {metrics[hit_key]:.3f} | "
             f"{metrics[recall_key]:.3f} | {metrics['mrr']:.3f} | "
-            f"{latency['mean_ms']:.1f} | {latency['p95_ms']:.1f} |"
+            f"{latency['mean_ms']:.1f} | {latency.get('p50_ms', latency['median_ms']):.1f} | "
+            f"{latency['p95_ms']:.1f} |"
         )
     for skipped in result.get("skipped_modes", []):
         lines.append(f"\nSkipped `{skipped['name']}`: {skipped['reason']}.")

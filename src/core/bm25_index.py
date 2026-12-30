@@ -15,7 +15,7 @@ underlying model lazily whenever the corpus changes.
 
 import logging
 import re
-from typing import List, Optional, Tuple
+from typing import List, Tuple
 
 logger = logging.getLogger(__name__)
 

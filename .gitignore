@@ -29,6 +29,7 @@ data/exports/*
 !data/exports/.gitkeep
 data/logs/*
 !data/logs/.gitkeep
+temp_uploads/
 data/documents/*
 !data/documents/.gitkeep
 
@@ -37,3 +38,7 @@ data/documents/*
 Thumbs.db
 .vscode/
 .idea/
+
+# Isolated public-model review instance: runtime index, databases and logs
+data/public-model-review/embeddings/
+data/public-model-review/logs/

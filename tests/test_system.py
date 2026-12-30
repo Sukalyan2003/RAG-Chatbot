@@ -193,7 +193,9 @@ class SystemTests(unittest.TestCase):
         from core.utils import validate_input
 
         self.assertTrue(validate_input("What is artificial intelligence?", self.config))
-        self.assertFalse(validate_input("<script>alert('x')</script>", self.config))
+        # Questions about code are ordinary questions; the page escapes everything it shows.
+        self.assertTrue(validate_input("Why does import os; os.system('ls') fail? <script>", self.config))
+        self.assertTrue(validate_input("Explain DELETE FROM users and eval(x)", self.config))
         self.assertFalse(validate_input("", self.config))
 
     def test_document_processor_handles_text_json_and_csv(self):
@@ -719,6 +721,8 @@ class SystemTests(unittest.TestCase):
             llm.generate_response(query="hi")
 
         self.assertEqual(1234, captured["payload"]["options"]["num_ctx"])
+        self.assertEqual("10m", captured["payload"]["keep_alive"])
+        self.assertFalse(captured["payload"]["think"])
 
     def test_num_ctx_falls_back_to_context_window(self):
         from core.llm_interface import LLMInterface
@@ -932,6 +936,57 @@ class SystemTests(unittest.TestCase):
         result = store.query([0.0, 1.0], 1)[0]
         self.assertEqual(result["content"], "new content")
         self.assertEqual(result["metadata"]["source"], "new.txt")
+
+    def test_vector_store_can_be_used_from_a_later_thread(self):
+        """Real use: an upload on a later rerun thread failed with a SQLite thread error."""
+        import threading
+        install_fake_numeric_modules()
+        from core.vector_store import FaissVectorStore
+
+        store = FaissVectorStore(path=self.config["vector_store"]["path"], model_name="configured-model")
+        errors = []
+
+        def later_rerun():
+            try:
+                store.upsert([{"chunk_id": "a", "content_hash": "h", "content": "text", "metadata": {}}], [[1.0, 0.0]])
+                self.assertEqual(1, store.count())
+                self.assertEqual("text", store.query([1.0, 0.0], 1)[0]["content"])
+            except Exception as error:  # surfaced on the main thread below
+                errors.append(error)
+
+        worker = threading.Thread(target=later_rerun)
+        worker.start()
+        worker.join()
+        self.assertEqual([], errors)
+
+    def test_bulk_ingest_embeds_on_gpu_while_queries_keep_configured_cpu(self):
+        install_fake_numeric_modules()
+        from core.embedding_manager import EmbeddingManager
+
+        config = copy.deepcopy(self.config)
+        config["embedding"].update({"provider": "ollama", "device": "cpu", "batch_size": 2})
+        manager = EmbeddingManager(config)
+        payloads = []
+
+        def recording_post(url, json=None, **kwargs):
+            payloads.append(json)
+            return fake_ollama_post(url, json=json, **kwargs)
+
+        with patch("requests.post", side_effect=recording_post):
+            manager._generate_ollama_embeddings(["one", "two", "three"])
+            bulk = payloads[:]
+            payloads.clear()
+            manager._generate_ollama_embeddings(["a question"])
+        self.assertTrue(all(p["options"] == {} and p["keep_alive"] == "30s" for p in bulk))
+        self.assertEqual({"num_gpu": 0}, payloads[0]["options"])
+        self.assertEqual(0, payloads[0]["keep_alive"])
+
+        # A passage is embedded whole: it used to be cut to its first 512 characters.
+        passage = "word " * (config["retrieval"]["chunk_size"] // 5)
+        payloads.clear()
+        with patch("requests.post", side_effect=recording_post):
+            manager._generate_ollama_embeddings([passage, passage])
+        self.assertEqual([passage, passage], payloads[0]["input"])
 
     def test_pickle_migration_imports_and_archives_trusted_cache(self):
         install_fake_numeric_modules()

@@ -1,0 +1,3211 @@
+{
+  "schema_version": 1,
+  "provenance": {
+    "generated_at": "2026-11-02T17:53:17.837844+00:00",
+    "model": "none",
+    "provider": "sqlite-fts5",
+    "corpus_sha256": "5a8f27c510409ff7f11e000303b032e768915e3a44ecb5b7e5b04637f8881c3f",
+    "python": "3.12.3",
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "sqlite": "3.45.1",
+    "machine": "x86_64",
+    "processor": "x86_64",
+    "logical_cpus": 12,
+    "search_code_sha256": "a58985463ed661cebe5579657576fdb3f4d32ee1ba278a202a0949a457ce3ed8",
+    "query_sha256": "7c4bd573d380c89c9b8d51dc41787d1f1184a86bd88879889ad3d1549089041f"
+  },
+  "fixture_label": "Controlled synthetic regression; labels authored with the fixture, not independent human evaluation",
+  "method": {
+    "top_k_passages": 3,
+    "warm_repeats": 10,
+    "shuffle_seed": 101,
+    "first_pass": "Fresh SQLite connection after indexing; OS caches not cleared",
+    "timed_path": "LexicalIndex.search with the unchanged input query, including input validation; excludes quote validation, rendering and generation",
+    "index_policy": "Current files only, default profile, BM25 FTS5 unicode61",
+    "model_calls": 0,
+    "network_calls": 0
+  },
+  "corpus_count": 20,
+  "chunk_count": 20,
+  "query_count": 32,
+  "answerable_count": 24,
+  "no_answer_count": 8,
+  "index_build_ms": 184.00966199988034,
+  "first_pass_latency_ms": {
+    "mean_ms": 1.2455679687377597,
+    "median_ms": 1.1049049999201088,
+    "p50_ms": 1.1049049999201088,
+    "p95_ms": 1.3604099999611208
+  },
+  "warm_latency_ms": {
+    "mean_ms": 1.2151061812524233,
+    "median_ms": 1.1706740000363425,
+    "p50_ms": 1.1706740000363425,
+    "p95_ms": 1.4271439999902213
+  },
+  "metrics": {
+    "hit_rate@3": 1.0,
+    "recall@3": 1.0,
+    "mrr": 0.9583333333333334,
+    "no_answer_abstention_rate": 0.5,
+    "no_answer_false_hit_rate": 0.5
+  },
+  "citation_checks": {
+    "checked_passages": 69,
+    "exact_source_matches": 69
+  },
+  "subgroups": {
+    "boundary": {
+      "query_count": 2,
+      "metrics": {
+        "hit_rate@3": 1.0,
+        "recall@3": 1.0,
+        "mrr": 1.0
+      }
+    },
+    "exact-term": {
+      "query_count": 6,
+      "metrics": {
+        "hit_rate@3": 1.0,
+        "recall@3": 1.0,
+        "mrr": 1.0
+      }
+    },
+    "link": {
+      "query_count": 1,
+      "metrics": {
+        "hit_rate@3": 1.0,
+        "recall@3": 1.0,
+        "mrr": 1.0
+      }
+    },
+    "multiple-sources": {
+      "query_count": 2,
+      "metrics": {
+        "hit_rate@3": 1.0,
+        "recall@3": 1.0,
+        "mrr": 0.75
+      }
+    },
+    "near-topic-distractor": {
+      "query_count": 3,
+      "metrics": {
+        "hit_rate@3": 1.0,
+        "recall@3": 1.0,
+        "mrr": 1.0
+      }
+    },
+    "negation": {
+      "query_count": 2,
+      "metrics": {
+        "hit_rate@3": 1.0,
+        "recall@3": 1.0,
+        "mrr": 1.0
+      }
+    },
+    "obsolete-distractor": {
+      "query_count": 1,
+      "metrics": {
+        "hit_rate@3": 1.0,
+        "recall@3": 1.0,
+        "mrr": 0.5
+      }
+    },
+    "paraphrase": {
+      "query_count": 3,
+      "metrics": {
+        "hit_rate@3": 1.0,
+        "recall@3": 1.0,
+        "mrr": 1.0
+      }
+    },
+    "similar-policy": {
+      "query_count": 2,
+      "metrics": {
+        "hit_rate@3": 1.0,
+        "recall@3": 1.0,
+        "mrr": 1.0
+      }
+    },
+    "similar-service": {
+      "query_count": 1,
+      "metrics": {
+        "hit_rate@3": 1.0,
+        "recall@3": 1.0,
+        "mrr": 1.0
+      }
+    },
+    "topical-no-answer": {
+      "query_count": 4,
+      "metrics": {
+        "hit_rate@3": 0.0,
+        "recall@3": 0.0,
+        "mrr": 0.0,
+        "no_answer_abstention_rate": 0.0,
+        "no_answer_false_hit_rate": 1.0
+      }
+    },
+    "unicode": {
+      "query_count": 1,
+      "metrics": {
+        "hit_rate@3": 1.0,
+        "recall@3": 1.0,
+        "mrr": 1.0
+      }
+    },
+    "unrelated-no-answer": {
+      "query_count": 4,
+      "metrics": {
+        "hit_rate@3": 0.0,
+        "recall@3": 0.0,
+        "mrr": 0.0,
+        "no_answer_abstention_rate": 1.0,
+        "no_answer_false_hit_rate": 0.0
+      }
+    }
+  },
+  "rankings": {
+    "q01": [
+      "harbor-archive",
+      "harbor-current",
+      "cedar-retries"
+    ],
+    "q02": [
+      "cedar-retries",
+      "harbor-current",
+      "harbor-archive"
+    ],
+    "q03": [
+      "harbor-archive",
+      "cedar-retries",
+      "harbor-current"
+    ],
+    "q04": [
+      "cache-etag",
+      "lexical-ranking"
+    ],
+    "q05": [
+      "cache-errors",
+      "source-delete",
+      "cache-etag"
+    ],
+    "q06": [
+      "sqlite-recovery",
+      "faiss-ranking",
+      "source-delete"
+    ],
+    "q07": [
+      "faiss-ranking",
+      "sqlite-recovery",
+      "lexical-ranking"
+    ],
+    "q08": [
+      "lexical-ranking",
+      "network-boundary",
+      "model-footprint"
+    ],
+    "q09": [
+      "rrf-ranking",
+      "faiss-ranking",
+      "lexical-ranking"
+    ],
+    "q10": [
+      "account-delete",
+      "cache-etag"
+    ],
+    "q11": [
+      "source-delete",
+      "network-boundary",
+      "cache-errors"
+    ],
+    "q12": [
+      "source-version",
+      "time-zone"
+    ],
+    "q13": [
+      "time-observed"
+    ],
+    "q14": [
+      "time-zone",
+      "source-version"
+    ],
+    "q15": [
+      "unicode-notes"
+    ],
+    "q16": [
+      "markdown-links",
+      "unicode-notes",
+      "retry-budget"
+    ],
+    "q17": [
+      "model-footprint",
+      "network-boundary",
+      "lexical-ranking"
+    ],
+    "q18": [
+      "network-boundary",
+      "model-footprint",
+      "time-zone"
+    ],
+    "q19": [
+      "retry-budget",
+      "harbor-current",
+      "markdown-links"
+    ],
+    "q20": [
+      "quotes",
+      "unicode-notes"
+    ],
+    "q21": [
+      "source-delete",
+      "source-version",
+      "account-delete"
+    ],
+    "q22": [
+      "sqlite-recovery",
+      "faiss-ranking",
+      "cache-etag"
+    ],
+    "q23": [
+      "rrf-ranking",
+      "sqlite-recovery",
+      "lexical-ranking"
+    ],
+    "q24": [
+      "time-observed"
+    ],
+    "q25": [],
+    "q26": [],
+    "q27": [],
+    "q28": [],
+    "q29": [
+      "harbor-archive",
+      "harbor-current",
+      "cedar-retries"
+    ],
+    "q30": [
+      "sqlite-recovery",
+      "source-delete",
+      "faiss-ranking"
+    ],
+    "q31": [
+      "cedar-retries"
+    ],
+    "q32": [
+      "unicode-notes"
+    ]
+  },
+  "queries": [
+    {
+      "id": "q01",
+      "query": "Harbor current ingestion retry attempts",
+      "relevant_ids": [
+        "harbor-current"
+      ],
+      "category": "obsolete-distractor"
+    },
+    {
+      "id": "q02",
+      "query": "Cedar delivery retry attempts",
+      "relevant_ids": [
+        "cedar-retries"
+      ],
+      "category": "similar-service"
+    },
+    {
+      "id": "q03",
+      "query": "Harbor and Cedar current retry configuration",
+      "relevant_ids": [
+        "harbor-current",
+        "cedar-retries"
+      ],
+      "category": "multiple-sources"
+    },
+    {
+      "id": "q04",
+      "query": "ETag If-None-Match 304",
+      "relevant_ids": [
+        "cache-etag"
+      ],
+      "category": "exact-term"
+    },
+    {
+      "id": "q05",
+      "query": "failed fetch retained successful document",
+      "relevant_ids": [
+        "cache-errors"
+      ],
+      "category": "negation"
+    },
+    {
+      "id": "q06",
+      "query": "rebuild missing FAISS index without re-embedding",
+      "relevant_ids": [
+        "sqlite-recovery"
+      ],
+      "category": "near-topic-distractor"
+    },
+    {
+      "id": "q07",
+      "query": "normalized vectors inner product ranking",
+      "relevant_ids": [
+        "faiss-ranking"
+      ],
+      "category": "exact-term"
+    },
+    {
+      "id": "q08",
+      "query": "FTS5 BM25 keyword synonyms",
+      "relevant_ids": [
+        "lexical-ranking"
+      ],
+      "category": "exact-term"
+    },
+    {
+      "id": "q09",
+      "query": "combine dense lexical lists rank constant",
+      "relevant_ids": [
+        "rrf-ranking"
+      ],
+      "category": "near-topic-distractor"
+    },
+    {
+      "id": "q10",
+      "query": "account deletion request thirty days",
+      "relevant_ids": [
+        "account-delete"
+      ],
+      "category": "similar-policy"
+    },
+    {
+      "id": "q11",
+      "query": "deleted source documents successful refresh",
+      "relevant_ids": [
+        "source-delete"
+      ],
+      "category": "similar-policy"
+    },
+    {
+      "id": "q12",
+      "query": "SHA-256 character offsets CRLF BOM",
+      "relevant_ids": [
+        "source-version"
+      ],
+      "category": "exact-term"
+    },
+    {
+      "id": "q13",
+      "query": "observed time published time difference",
+      "relevant_ids": [
+        "time-observed"
+      ],
+      "category": "near-topic-distractor"
+    },
+    {
+      "id": "q14",
+      "query": "timezone mixed offsets deadlines",
+      "relevant_ids": [
+        "time-zone"
+      ],
+      "category": "exact-term"
+    },
+    {
+      "id": "q15",
+      "query": "Café Ωmega experiment",
+      "relevant_ids": [
+        "unicode-notes"
+      ],
+      "category": "unicode"
+    },
+    {
+      "id": "q16",
+      "query": "wikilink heading restart notes",
+      "relevant_ids": [
+        "markdown-links"
+      ],
+      "category": "link"
+    },
+    {
+      "id": "q17",
+      "query": "keyword-only search initialize Ollama model",
+      "relevant_ids": [
+        "model-footprint"
+      ],
+      "category": "negation"
+    },
+    {
+      "id": "q18",
+      "query": "offline local root web URLs",
+      "relevant_ids": [
+        "network-boundary"
+      ],
+      "category": "boundary"
+    },
+    {
+      "id": "q19",
+      "query": "failed requests consume retry budget restart count",
+      "relevant_ids": [
+        "retry-budget"
+      ],
+      "category": "exact-term"
+    },
+    {
+      "id": "q20",
+      "query": "quoted instruction execute shell commands",
+      "relevant_ids": [
+        "quotes"
+      ],
+      "category": "boundary"
+    },
+    {
+      "id": "q21",
+      "query": "exact citation original files and refresh deletion",
+      "relevant_ids": [
+        "source-version",
+        "source-delete"
+      ],
+      "category": "multiple-sources"
+    },
+    {
+      "id": "q22",
+      "query": "recover authoritative passage metadata after vector cache loss",
+      "relevant_ids": [
+        "sqlite-recovery"
+      ],
+      "category": "paraphrase"
+    },
+    {
+      "id": "q23",
+      "query": "blend ordered result lists without matching score units",
+      "relevant_ids": [
+        "rrf-ranking"
+      ],
+      "category": "paraphrase"
+    },
+    {
+      "id": "q24",
+      "query": "does recently fetched evidence imply it was recently published",
+      "relevant_ids": [
+        "time-observed"
+      ],
+      "category": "paraphrase"
+    },
+    {
+      "id": "q25",
+      "query": "aardvark quasarzebra",
+      "relevant_ids": [],
+      "answerable": false,
+      "category": "unrelated-no-answer"
+    },
+    {
+      "id": "q26",
+      "query": "xylophone marzipan",
+      "relevant_ids": [],
+      "answerable": false,
+      "category": "unrelated-no-answer"
+    },
+    {
+      "id": "q27",
+      "query": "photosynthesis chloroplast",
+      "relevant_ids": [],
+      "answerable": false,
+      "category": "unrelated-no-answer"
+    },
+    {
+      "id": "q28",
+      "query": "ocean salinity plankton",
+      "relevant_ids": [],
+      "answerable": false,
+      "category": "unrelated-no-answer"
+    },
+    {
+      "id": "q29",
+      "query": "Harbor ingestion monthly subscription price",
+      "relevant_ids": [],
+      "answerable": false,
+      "category": "topical-no-answer"
+    },
+    {
+      "id": "q30",
+      "query": "SQLite index maximum supported concurrent users",
+      "relevant_ids": [],
+      "answerable": false,
+      "category": "topical-no-answer"
+    },
+    {
+      "id": "q31",
+      "query": "Cedar delivery customer support telephone",
+      "relevant_ids": [],
+      "answerable": false,
+      "category": "topical-no-answer"
+    },
+    {
+      "id": "q32",
+      "query": "Ωmega experiment accuracy percentage",
+      "relevant_ids": [],
+      "answerable": false,
+      "category": "topical-no-answer"
+    }
+  ],
+  "raw_results": {
+    "q01": {
+      "first_pass_ms": 4.69041099995593,
+      "matches": [
+        {
+          "chunk_id": "a25411eece6af4afb36bbb99e47180867ab0845f20173fefb5aff25fc1bdebfe",
+          "source": "0001-harbor-archive.md",
+          "version_sha256": "75382b97397a0c5d749dd37e8bd65cbb319ba0052ee8c82129bc0fc6d41b8341",
+          "lexical_score": 9.344879301744864,
+          "content": "# Archived Harbor policy\nOBSOLETE: Harbor ingestion previously made five retry attempts. This archived document is retained as a search distractor, not the current configuration. See the current Harbor ingestion note.",
+          "start_char": 0,
+          "end_char": 217,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Archived Harbor policy",
+          "wikilinks": []
+        },
+        {
+          "chunk_id": "f36c401a2f13c0dfe1472b2b4dd6b46016400e20d684eebb76dccb0e22bf22e7",
+          "source": "0000-harbor-current.md",
+          "version_sha256": "e48658473b2ebb2c47f26e6b298c31571514de6b2ac1059ae0cfb1be0547b907",
+          "lexical_score": 8.928336619744783,
+          "content": "# Harbor ingestion\nCurrent configuration: Harbor ingestion makes three retry attempts after a transient connection failure. Failed imports remain visible in the review queue. This fictional note supersedes the archived retry policy.",
+          "start_char": 0,
+          "end_char": 232,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Harbor ingestion",
+          "wikilinks": []
+        },
+        {
+          "chunk_id": "acd6015203a10064e9ef39966a10cd3525b05eff4d2573bd224b8d2ae8bd1d42",
+          "source": "0002-cedar-retries.md",
+          "version_sha256": "00ab338193616c247675b872cf44b154e962740444fd95b3320d7fbccf4f5153",
+          "lexical_score": 6.498211341023067,
+          "content": "# Cedar delivery\nThe fictional Cedar delivery service uses five retry attempts. Delivery is separate from Harbor ingestion. The Cedar queue records the final failure reason.",
+          "start_char": 0,
+          "end_char": 173,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Cedar delivery",
+          "wikilinks": []
+        }
+      ]
+    },
+    "q02": {
+      "first_pass_ms": 1.3604099999611208,
+      "matches": [
+        {
+          "chunk_id": "acd6015203a10064e9ef39966a10cd3525b05eff4d2573bd224b8d2ae8bd1d42",
+          "source": "0002-cedar-retries.md",
+          "version_sha256": "00ab338193616c247675b872cf44b154e962740444fd95b3320d7fbccf4f5153",
+          "lexical_score": 11.394161460111269,
+          "content": "# Cedar delivery\nThe fictional Cedar delivery service uses five retry attempts. Delivery is separate from Harbor ingestion. The Cedar queue records the final failure reason.",
+          "start_char": 0,
+          "end_char": 173,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Cedar delivery",
+          "wikilinks": []
+        },
+        {
+          "chunk_id": "f36c401a2f13c0dfe1472b2b4dd6b46016400e20d684eebb76dccb0e22bf22e7",
+          "source": "0000-harbor-current.md",
+          "version_sha256": "e48658473b2ebb2c47f26e6b298c31571514de6b2ac1059ae0cfb1be0547b907",
+          "lexical_score": 3.319834460157589,
+          "content": "# Harbor ingestion\nCurrent configuration: Harbor ingestion makes three retry attempts after a transient connection failure. Failed imports remain visible in the review queue. This fictional note supersedes the archived retry policy.",
+          "start_char": 0,
+          "end_char": 232,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Harbor ingestion",
+          "wikilinks": []
+        },
+        {
+          "chunk_id": "a25411eece6af4afb36bbb99e47180867ab0845f20173fefb5aff25fc1bdebfe",
+          "source": "0001-harbor-archive.md",
+          "version_sha256": "75382b97397a0c5d749dd37e8bd65cbb319ba0052ee8c82129bc0fc6d41b8341",
+          "lexical_score": 2.8703211997132456,
+          "content": "# Archived Harbor policy\nOBSOLETE: Harbor ingestion previously made five retry attempts. This archived document is retained as a search distractor, not the current configuration. See the current Harbor ingestion note.",
+          "start_char": 0,
+          "end_char": 217,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Archived Harbor policy",
+          "wikilinks": []
+        }
+      ]
+    },
+    "q03": {
+      "first_pass_ms": 1.2065959999745246,
+      "matches": [
+        {
+          "chunk_id": "a25411eece6af4afb36bbb99e47180867ab0845f20173fefb5aff25fc1bdebfe",
+          "source": "0001-harbor-archive.md",
+          "version_sha256": "75382b97397a0c5d749dd37e8bd65cbb319ba0052ee8c82129bc0fc6d41b8341",
+          "lexical_score": 7.538937054948675,
+          "content": "# Archived Harbor policy\nOBSOLETE: Harbor ingestion previously made five retry attempts. This archived document is retained as a search distractor, not the current configuration. See the current Harbor ingestion note.",
+          "start_char": 0,
+          "end_char": 217,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Archived Harbor policy",
+          "wikilinks": []
+        },
+        {
+          "chunk_id": "acd6015203a10064e9ef39966a10cd3525b05eff4d2573bd224b8d2ae8bd1d42",
+          "source": "0002-cedar-retries.md",
+          "version_sha256": "00ab338193616c247675b872cf44b154e962740444fd95b3320d7fbccf4f5153",
+          "lexical_score": 7.239405068389894,
+          "content": "# Cedar delivery\nThe fictional Cedar delivery service uses five retry attempts. Delivery is separate from Harbor ingestion. The Cedar queue records the final failure reason.",
+          "start_char": 0,
+          "end_char": 173,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Cedar delivery",
+          "wikilinks": []
+        },
+        {
+          "chunk_id": "f36c401a2f13c0dfe1472b2b4dd6b46016400e20d684eebb76dccb0e22bf22e7",
+          "source": "0000-harbor-current.md",
+          "version_sha256": "e48658473b2ebb2c47f26e6b298c31571514de6b2ac1059ae0cfb1be0547b907",
+          "lexical_score": 7.137928494152788,
+          "content": "# Harbor ingestion\nCurrent configuration: Harbor ingestion makes three retry attempts after a transient connection failure. Failed imports remain visible in the review queue. This fictional note supersedes the archived retry policy.",
+          "start_char": 0,
+          "end_char": 232,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Harbor ingestion",
+          "wikilinks": []
+        }
+      ]
+    },
+    "q04": {
+      "first_pass_ms": 1.0812309999437275,
+      "matches": [
+        {
+          "chunk_id": "80b8a27773acff84e14f3ba6cdf6c65ccc4339078570419ae7f54aa4a474a5a1",
+          "source": "0003-cache-etag.md",
+          "version_sha256": "5f8678ee4c85a3b1406903b0e6ea2b5f04df8cbbe5c0ab0389492b2f828443d1",
+          "lexical_score": 12.445298825615762,
+          "content": "# Cache validation\nThe synthetic gateway stores the ETag with a cached document. A later conditional request sends If-None-Match. A 304 response reuses the retained response body.",
+          "start_char": 0,
+          "end_char": 179,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Cache validation",
+          "wikilinks": []
+        },
+        {
+          "chunk_id": "514991dcffc5954059ca56fc58bb183ed1e5d8ad5f0b5e39fa7aeb5b65d70aac",
+          "source": "0007-lexical-ranking.md",
+          "version_sha256": "62b7d905510f325e78ad99025baae6d9f3a005517fde6068b87e019a6ce0bcf7",
+          "lexical_score": 2.03151888848454,
+          "content": "# Keyword ranking\nSQLite FTS5 ranks passages with BM25 over matching terms. Lexical search can miss synonyms. A keyword match is not proof that a passage answers the question.",
+          "start_char": 0,
+          "end_char": 175,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Keyword ranking",
+          "wikilinks": []
+        }
+      ]
+    },
+    "q05": {
+      "first_pass_ms": 1.2249189999238297,
+      "matches": [
+        {
+          "chunk_id": "e7f787dd05cb901eca8c146e399a254c11f4d07005a2265bc05b8955e161ff92",
+          "source": "0004-cache-errors.md",
+          "version_sha256": "68553931fd9a5a2830f954453b8d6f281f2d7e3622e399cb027ab11dc3dfc4bc",
+          "lexical_score": 8.473519885189827,
+          "content": "# Cache recovery\nA failed fresh fetch does not overwrite the retained successful document. Its original observation date remains visible. A fetch error does not establish that the document's claims are false.",
+          "start_char": 0,
+          "end_char": 208,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Cache recovery",
+          "wikilinks": []
+        },
+        {
+          "chunk_id": "e38b815819ede6b797cf2c669485ca7217d62a3d66e04057694aadf416f6670b",
+          "source": "0010-source-delete.md",
+          "version_sha256": "3ffe2e8f8dd0221d49aa6d4470081196ac9fc8a1895c08eff9acb8baf6090b4c",
+          "lexical_score": 2.520064456975915,
+          "content": "# Current-file index\nAfter a successful refresh, deleted source documents disappear from the current search index. Original files are never deleted by the indexer. This prototype retains no document version history.",
+          "start_char": 0,
+          "end_char": 215,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Current-file index",
+          "wikilinks": []
+        },
+        {
+          "chunk_id": "80b8a27773acff84e14f3ba6cdf6c65ccc4339078570419ae7f54aa4a474a5a1",
+          "source": "0003-cache-etag.md",
+          "version_sha256": "5f8678ee4c85a3b1406903b0e6ea2b5f04df8cbbe5c0ab0389492b2f828443d1",
+          "lexical_score": 2.2302012663790647,
+          "content": "# Cache validation\nThe synthetic gateway stores the ETag with a cached document. A later conditional request sends If-None-Match. A 304 response reuses the retained response body.",
+          "start_char": 0,
+          "end_char": 179,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Cache validation",
+          "wikilinks": []
+        }
+      ]
+    },
+    "q06": {
+      "first_pass_ms": 1.1185500000010506,
+      "matches": [
+        {
+          "chunk_id": "c5283471c6f1e6355d3232edc5d5fa98620fd1c783deefe685fc5f7da78565f9",
+          "source": "0005-sqlite-recovery.md",
+          "version_sha256": "446a00da272a636a9ca6348d0de46ab9e93e7e17cf909215c9d56cb0fff0a9a6",
+          "lexical_score": 13.299132862109984,
+          "content": "# Durable recovery\nSQLite stores the authoritative passage metadata and recovery vectors. A missing FAISS index can be rebuilt from these records without re-embedding the source text.",
+          "start_char": 0,
+          "end_char": 183,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Durable recovery",
+          "wikilinks": []
+        },
+        {
+          "chunk_id": "59106ee737896e28e0136f15618900dc65a02f061214f92f5209a218dc518ef3",
+          "source": "0006-faiss-ranking.md",
+          "version_sha256": "9e7182aae943a9b248d466f342c382d801b1267ec09b6bbe6ab5120eceb962b3",
+          "lexical_score": 3.947212243172709,
+          "content": "# Dense ranking\nFAISS searches normalized vectors by inner product. This ranks passages by embedding similarity. SQLite metadata is loaded after the dense ranking.",
+          "start_char": 0,
+          "end_char": 163,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Dense ranking",
+          "wikilinks": []
+        },
+        {
+          "chunk_id": "e38b815819ede6b797cf2c669485ca7217d62a3d66e04057694aadf416f6670b",
+          "source": "0010-source-delete.md",
+          "version_sha256": "3ffe2e8f8dd0221d49aa6d4470081196ac9fc8a1895c08eff9acb8baf6090b4c",
+          "lexical_score": 2.171972274373929,
+          "content": "# Current-file index\nAfter a successful refresh, deleted source documents disappear from the current search index. Original files are never deleted by the indexer. This prototype retains no document version history.",
+          "start_char": 0,
+          "end_char": 215,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Current-file index",
+          "wikilinks": []
+        }
+      ]
+    },
+    "q07": {
+      "first_pass_ms": 1.0729380001066602,
+      "matches": [
+        {
+          "chunk_id": "59106ee737896e28e0136f15618900dc65a02f061214f92f5209a218dc518ef3",
+          "source": "0006-faiss-ranking.md",
+          "version_sha256": "9e7182aae943a9b248d466f342c382d801b1267ec09b6bbe6ab5120eceb962b3",
+          "lexical_score": 12.906686843742158,
+          "content": "# Dense ranking\nFAISS searches normalized vectors by inner product. This ranks passages by embedding similarity. SQLite metadata is loaded after the dense ranking.",
+          "start_char": 0,
+          "end_char": 163,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Dense ranking",
+          "wikilinks": []
+        },
+        {
+          "chunk_id": "c5283471c6f1e6355d3232edc5d5fa98620fd1c783deefe685fc5f7da78565f9",
+          "source": "0005-sqlite-recovery.md",
+          "version_sha256": "446a00da272a636a9ca6348d0de46ab9e93e7e17cf909215c9d56cb0fff0a9a6",
+          "lexical_score": 2.0609777944643364,
+          "content": "# Durable recovery\nSQLite stores the authoritative passage metadata and recovery vectors. A missing FAISS index can be rebuilt from these records without re-embedding the source text.",
+          "start_char": 0,
+          "end_char": 183,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Durable recovery",
+          "wikilinks": []
+        },
+        {
+          "chunk_id": "514991dcffc5954059ca56fc58bb183ed1e5d8ad5f0b5e39fa7aeb5b65d70aac",
+          "source": "0007-lexical-ranking.md",
+          "version_sha256": "62b7d905510f325e78ad99025baae6d9f3a005517fde6068b87e019a6ce0bcf7",
+          "lexical_score": 2.03151888848454,
+          "content": "# Keyword ranking\nSQLite FTS5 ranks passages with BM25 over matching terms. Lexical search can miss synonyms. A keyword match is not proof that a passage answers the question.",
+          "start_char": 0,
+          "end_char": 175,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Keyword ranking",
+          "wikilinks": []
+        }
+      ]
+    },
+    "q08": {
+      "first_pass_ms": 1.055964999977732,
+      "matches": [
+        {
+          "chunk_id": "514991dcffc5954059ca56fc58bb183ed1e5d8ad5f0b5e39fa7aeb5b65d70aac",
+          "source": "0007-lexical-ranking.md",
+          "version_sha256": "62b7d905510f325e78ad99025baae6d9f3a005517fde6068b87e019a6ce0bcf7",
+          "lexical_score": 10.046039500664824,
+          "content": "# Keyword ranking\nSQLite FTS5 ranks passages with BM25 over matching terms. Lexical search can miss synonyms. A keyword match is not proof that a passage answers the question.",
+          "start_char": 0,
+          "end_char": 175,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Keyword ranking",
+          "wikilinks": []
+        },
+        {
+          "chunk_id": "77fce4d4c211979b2f43d7869c740c77095c01ea4faf711616f8cd65626204a4",
+          "source": "0017-network-boundary.md",
+          "version_sha256": "5e3f3fe36bd030ed5dd0c1aed952fe319225eb76c02917deb8fc667d14f9e88e",
+          "lexical_score": 1.6335929005584588,
+          "content": "# Network boundaries\nOffline keyword search reads only an explicitly selected local source root. It never follows web URLs in retrieved documents. It does not search the current internet.",
+          "start_char": 0,
+          "end_char": 187,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Network boundaries",
+          "wikilinks": []
+        },
+        {
+          "chunk_id": "3259756ebeb5fc3a44198c7b83dde79b34b65956d445a3653cadc74c1f6d6a2e",
+          "source": "0016-model-footprint.md",
+          "version_sha256": "9fa363e33b9aacf5c8d3ba42471a40fed68ca5e4902a7620e6d415d5bec053f5",
+          "lexical_score": 1.5881907972464042,
+          "content": "# Local model setup\nChat and embedding models must be provisioned before the model-backed demo works offline. The keyword-only search path does not initialize a model or contact Ollama.",
+          "start_char": 0,
+          "end_char": 185,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Local model setup",
+          "wikilinks": []
+        }
+      ]
+    },
+    "q09": {
+      "first_pass_ms": 1.1758329999338457,
+      "matches": [
+        {
+          "chunk_id": "ae2b67e2e7e26aff74cb1c54a4651fd1383960491a5bd00cca2759fa1c0d0fd6",
+          "source": "0008-rrf-ranking.md",
+          "version_sha256": "ce8de7d2ff234d7b9319f9d12ac3ab03f0cd9ec5cb9df2aa693a1662bbd19e8c",
+          "lexical_score": 13.467349322236672,
+          "content": "# Reciprocal rank fusion\nRRF combines dense and lexical result lists by rank position. Its rank constant is sixty in the fictional baseline. It does not require directly comparable dense and sparse scores.",
+          "start_char": 0,
+          "end_char": 205,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Reciprocal rank fusion",
+          "wikilinks": []
+        },
+        {
+          "chunk_id": "59106ee737896e28e0136f15618900dc65a02f061214f92f5209a218dc518ef3",
+          "source": "0006-faiss-ranking.md",
+          "version_sha256": "9e7182aae943a9b248d466f342c382d801b1267ec09b6bbe6ab5120eceb962b3",
+          "lexical_score": 2.923260853874857,
+          "content": "# Dense ranking\nFAISS searches normalized vectors by inner product. This ranks passages by embedding similarity. SQLite metadata is loaded after the dense ranking.",
+          "start_char": 0,
+          "end_char": 163,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Dense ranking",
+          "wikilinks": []
+        },
+        {
+          "chunk_id": "514991dcffc5954059ca56fc58bb183ed1e5d8ad5f0b5e39fa7aeb5b65d70aac",
+          "source": "0007-lexical-ranking.md",
+          "version_sha256": "62b7d905510f325e78ad99025baae6d9f3a005517fde6068b87e019a6ce0bcf7",
+          "lexical_score": 2.03151888848454,
+          "content": "# Keyword ranking\nSQLite FTS5 ranks passages with BM25 over matching terms. Lexical search can miss synonyms. A keyword match is not proof that a passage answers the question.",
+          "start_char": 0,
+          "end_char": 175,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Keyword ranking",
+          "wikilinks": []
+        }
+      ]
+    },
+    "q10": {
+      "first_pass_ms": 1.0900059999130463,
+      "matches": [
+        {
+          "chunk_id": "97659c941cda622dec693d3cd111dda14df904016d5d01f9be683129f7c92d07",
+          "source": "0009-account-delete.md",
+          "version_sha256": "2e26c32d634a99159ce76808798f99fc8392432898a05f5465f626c38834936b",
+          "lexical_score": 13.254375989661666,
+          "content": "# Account removal\nIn this fictional product, an account deletion request is held for thirty days before account removal. This is not the policy for removing a source document from the search index.",
+          "start_char": 0,
+          "end_char": 197,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Account removal",
+          "wikilinks": []
+        },
+        {
+          "chunk_id": "80b8a27773acff84e14f3ba6cdf6c65ccc4339078570419ae7f54aa4a474a5a1",
+          "source": "0003-cache-etag.md",
+          "version_sha256": "5f8678ee4c85a3b1406903b0e6ea2b5f04df8cbbe5c0ab0389492b2f828443d1",
+          "lexical_score": 2.03151888848454,
+          "content": "# Cache validation\nThe synthetic gateway stores the ETag with a cached document. A later conditional request sends If-None-Match. A 304 response reuses the retained response body.",
+          "start_char": 0,
+          "end_char": 179,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Cache validation",
+          "wikilinks": []
+        }
+      ]
+    },
+    "q11": {
+      "first_pass_ms": 1.2500880000061443,
+      "matches": [
+        {
+          "chunk_id": "e38b815819ede6b797cf2c669485ca7217d62a3d66e04057694aadf416f6670b",
+          "source": "0010-source-delete.md",
+          "version_sha256": "3ffe2e8f8dd0221d49aa6d4470081196ac9fc8a1895c08eff9acb8baf6090b4c",
+          "lexical_score": 10.634730427112338,
+          "content": "# Current-file index\nAfter a successful refresh, deleted source documents disappear from the current search index. Original files are never deleted by the indexer. This prototype retains no document version history.",
+          "start_char": 0,
+          "end_char": 215,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Current-file index",
+          "wikilinks": []
+        },
+        {
+          "chunk_id": "77fce4d4c211979b2f43d7869c740c77095c01ea4faf711616f8cd65626204a4",
+          "source": "0017-network-boundary.md",
+          "version_sha256": "5e3f3fe36bd030ed5dd0c1aed952fe319225eb76c02917deb8fc667d14f9e88e",
+          "lexical_score": 2.8459072480345875,
+          "content": "# Network boundaries\nOffline keyword search reads only an explicitly selected local source root. It never follows web URLs in retrieved documents. It does not search the current internet.",
+          "start_char": 0,
+          "end_char": 187,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Network boundaries",
+          "wikilinks": []
+        },
+        {
+          "chunk_id": "e7f787dd05cb901eca8c146e399a254c11f4d07005a2265bc05b8955e161ff92",
+          "source": "0004-cache-errors.md",
+          "version_sha256": "68553931fd9a5a2830f954453b8d6f281f2d7e3622e399cb027ab11dc3dfc4bc",
+          "lexical_score": 1.921649317410487,
+          "content": "# Cache recovery\nA failed fresh fetch does not overwrite the retained successful document. Its original observation date remains visible. A fetch error does not establish that the document's claims are false.",
+          "start_char": 0,
+          "end_char": 208,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Cache recovery",
+          "wikilinks": []
+        }
+      ]
+    },
+    "q12": {
+      "first_pass_ms": 1.3228969999090623,
+      "matches": [
+        {
+          "chunk_id": "185aa30d93df432bd5c60ffc598fd71e5eef3e066416ac694243b553babb368c",
+          "source": "0011-source-version.md",
+          "version_sha256": "657af2ee8b860041e2d37d6f6eee090133f2b9a8c9aa906eb65d3c0e490c8f46",
+          "lexical_score": 13.333485597555242,
+          "content": "# Exact citations\nEach passage records a SHA-256 digest of the original file bytes, its relative source path, character offsets and line numbers. CRLF line endings and a UTF-8 BOM are preserved in the offset calculation.",
+          "start_char": 0,
+          "end_char": 220,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Exact citations",
+          "wikilinks": []
+        },
+        {
+          "chunk_id": "8b8f2eaabdab5a41e14d6595322cc4bd8c221cc20a8ef4c3b8e5d8a588ca83ba",
+          "source": "0013-time-zone.md",
+          "version_sha256": "5bc748db0cd46bab82c228041588a7a2e218266d40bc9ce1a53e7383c1d8b0b9",
+          "lexical_score": 2.0609777944643364,
+          "content": "# Local schedule\nThe fictional demo planner stores timezone-aware instants. A local calendar date needs the selected timezone; comparing ISO strings with mixed offsets can misorder deadlines.",
+          "start_char": 0,
+          "end_char": 191,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Local schedule",
+          "wikilinks": []
+        }
+      ]
+    },
+    "q13": {
+      "first_pass_ms": 1.0838339999281743,
+      "matches": [
+        {
+          "chunk_id": "4a1ed4ce57767505f14c07a55fcefed5b2af5877d527d2f491e2902b17864f01",
+          "source": "0012-time-observed.md",
+          "version_sha256": "23c512f8c93b12b547e351dc99a46c517dbbcb9b743815b4f085415ead2c42bc",
+          "lexical_score": 8.662026745854902,
+          "content": "# Evidence timestamps\nObserved time records when a document was fetched. Published time records the issuer's publication date when known. A recent observation does not prove a recent publication.",
+          "start_char": 0,
+          "end_char": 195,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Evidence timestamps",
+          "wikilinks": []
+        }
+      ]
+    },
+    "q14": {
+      "first_pass_ms": 1.0621359999731794,
+      "matches": [
+        {
+          "chunk_id": "8b8f2eaabdab5a41e14d6595322cc4bd8c221cc20a8ef4c3b8e5d8a588ca83ba",
+          "source": "0013-time-zone.md",
+          "version_sha256": "5bc748db0cd46bab82c228041588a7a2e218266d40bc9ce1a53e7383c1d8b0b9",
+          "lexical_score": 10.941592618477792,
+          "content": "# Local schedule\nThe fictional demo planner stores timezone-aware instants. A local calendar date needs the selected timezone; comparing ISO strings with mixed offsets can misorder deadlines.",
+          "start_char": 0,
+          "end_char": 191,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Local schedule",
+          "wikilinks": []
+        },
+        {
+          "chunk_id": "185aa30d93df432bd5c60ffc598fd71e5eef3e066416ac694243b553babb368c",
+          "source": "0011-source-version.md",
+          "version_sha256": "657af2ee8b860041e2d37d6f6eee090133f2b9a8c9aa906eb65d3c0e490c8f46",
+          "lexical_score": 1.7999660425445587,
+          "content": "# Exact citations\nEach passage records a SHA-256 digest of the original file bytes, its relative source path, character offsets and line numbers. CRLF line endings and a UTF-8 BOM are preserved in the offset calculation.",
+          "start_char": 0,
+          "end_char": 220,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Exact citations",
+          "wikilinks": []
+        }
+      ]
+    },
+    "q15": {
+      "first_pass_ms": 1.0499859999981709,
+      "matches": [
+        {
+          "chunk_id": "3ad8f1a15265606494ed6b13332edd61aaf1f639ee008a4b8099a10e34cd583b",
+          "source": "0014-unicode-notes.md",
+          "version_sha256": "8a4c87548d2de444ad08b2c61363b92dcb52ab9ac510b09e6be5d08bc570fd46",
+          "lexical_score": 8.99423799917155,
+          "content": "# Café notes\nThe synthetic Café research notebook labels its second experiment Ωmega. The original spelling stays in the quoted passage. No translation or transliteration is generated.",
+          "start_char": 0,
+          "end_char": 184,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Café notes",
+          "wikilinks": []
+        }
+      ]
+    },
+    "q16": {
+      "first_pass_ms": 1.2116109999169566,
+      "matches": [
+        {
+          "chunk_id": "6dcfa87d84d289c29131990effa861a6c841c23c4604f837f159e413c311f06c",
+          "source": "0015-markdown-links.md",
+          "version_sha256": "5d85bada015d3b7fab2e98ea83c083257b0f0ffb4d0c7d097ad56f9c5a17b948",
+          "lexical_score": 9.764187115405962,
+          "content": "# Linked notes\nA wikilink such as [[Recovery#Durability|restart notes]] names another note and optional heading. Capturing a link does not fetch the linked file or treat it as corroboration.",
+          "start_char": 0,
+          "end_char": 190,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Linked notes",
+          "wikilinks": [
+            "Recovery#Durability|restart notes"
+          ]
+        },
+        {
+          "chunk_id": "3ad8f1a15265606494ed6b13332edd61aaf1f639ee008a4b8099a10e34cd583b",
+          "source": "0014-unicode-notes.md",
+          "version_sha256": "8a4c87548d2de444ad08b2c61363b92dcb52ab9ac510b09e6be5d08bc570fd46",
+          "lexical_score": 2.0913036346510108,
+          "content": "# Café notes\nThe synthetic Café research notebook labels its second experiment Ωmega. The original spelling stays in the quoted passage. No translation or transliteration is generated.",
+          "start_char": 0,
+          "end_char": 184,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Café notes",
+          "wikilinks": []
+        },
+        {
+          "chunk_id": "e82ffaa1633db6f934181557abb87fe525b52b726982db40a67c6f635647795d",
+          "source": "0018-retry-budget.md",
+          "version_sha256": "8a53da32ed71fd6d4339eb6826bf57e102d22d3513499a4c9c015fa9f22c44d5",
+          "lexical_score": 2.0609777944643364,
+          "content": "# Retry budgets\nA retry budget bounds repeated operations. Failed requests consume the budget. A process restart must not silently reset the recorded count for an existing job.",
+          "start_char": 0,
+          "end_char": 176,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Retry budgets",
+          "wikilinks": []
+        }
+      ]
+    },
+    "q17": {
+      "first_pass_ms": 1.1021559998880548,
+      "matches": [
+        {
+          "chunk_id": "3259756ebeb5fc3a44198c7b83dde79b34b65956d445a3653cadc74c1f6d6a2e",
+          "source": "0016-model-footprint.md",
+          "version_sha256": "9fa363e33b9aacf5c8d3ba42471a40fed68ca5e4902a7620e6d415d5bec053f5",
+          "lexical_score": 13.419764410323276,
+          "content": "# Local model setup\nChat and embedding models must be provisioned before the model-backed demo works offline. The keyword-only search path does not initialize a model or contact Ollama.",
+          "start_char": 0,
+          "end_char": 185,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Local model setup",
+          "wikilinks": []
+        },
+        {
+          "chunk_id": "77fce4d4c211979b2f43d7869c740c77095c01ea4faf711616f8cd65626204a4",
+          "source": "0017-network-boundary.md",
+          "version_sha256": "5e3f3fe36bd030ed5dd0c1aed952fe319225eb76c02917deb8fc667d14f9e88e",
+          "lexical_score": 4.779668395228267,
+          "content": "# Network boundaries\nOffline keyword search reads only an explicitly selected local source root. It never follows web URLs in retrieved documents. It does not search the current internet.",
+          "start_char": 0,
+          "end_char": 187,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Network boundaries",
+          "wikilinks": []
+        },
+        {
+          "chunk_id": "514991dcffc5954059ca56fc58bb183ed1e5d8ad5f0b5e39fa7aeb5b65d70aac",
+          "source": "0007-lexical-ranking.md",
+          "version_sha256": "62b7d905510f325e78ad99025baae6d9f3a005517fde6068b87e019a6ce0bcf7",
+          "lexical_score": 3.0500929073664547,
+          "content": "# Keyword ranking\nSQLite FTS5 ranks passages with BM25 over matching terms. Lexical search can miss synonyms. A keyword match is not proof that a passage answers the question.",
+          "start_char": 0,
+          "end_char": 175,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Keyword ranking",
+          "wikilinks": []
+        }
+      ]
+    },
+    "q18": {
+      "first_pass_ms": 1.0719730000801064,
+      "matches": [
+        {
+          "chunk_id": "77fce4d4c211979b2f43d7869c740c77095c01ea4faf711616f8cd65626204a4",
+          "source": "0017-network-boundary.md",
+          "version_sha256": "5e3f3fe36bd030ed5dd0c1aed952fe319225eb76c02917deb8fc667d14f9e88e",
+          "lexical_score": 10.90352064609315,
+          "content": "# Network boundaries\nOffline keyword search reads only an explicitly selected local source root. It never follows web URLs in retrieved documents. It does not search the current internet.",
+          "start_char": 0,
+          "end_char": 187,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Network boundaries",
+          "wikilinks": []
+        },
+        {
+          "chunk_id": "3259756ebeb5fc3a44198c7b83dde79b34b65956d445a3653cadc74c1f6d6a2e",
+          "source": "0016-model-footprint.md",
+          "version_sha256": "9fa363e33b9aacf5c8d3ba42471a40fed68ca5e4902a7620e6d415d5bec053f5",
+          "lexical_score": 3.5632481092734105,
+          "content": "# Local model setup\nChat and embedding models must be provisioned before the model-backed demo works offline. The keyword-only search path does not initialize a model or contact Ollama.",
+          "start_char": 0,
+          "end_char": 185,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Local model setup",
+          "wikilinks": []
+        },
+        {
+          "chunk_id": "8b8f2eaabdab5a41e14d6595322cc4bd8c221cc20a8ef4c3b8e5d8a588ca83ba",
+          "source": "0013-time-zone.md",
+          "version_sha256": "5bc748db0cd46bab82c228041588a7a2e218266d40bc9ce1a53e7383c1d8b0b9",
+          "lexical_score": 2.2577880038119598,
+          "content": "# Local schedule\nThe fictional demo planner stores timezone-aware instants. A local calendar date needs the selected timezone; comparing ISO strings with mixed offsets can misorder deadlines.",
+          "start_char": 0,
+          "end_char": 191,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Local schedule",
+          "wikilinks": []
+        }
+      ]
+    },
+    "q19": {
+      "first_pass_ms": 1.0876920000555401,
+      "matches": [
+        {
+          "chunk_id": "e82ffaa1633db6f934181557abb87fe525b52b726982db40a67c6f635647795d",
+          "source": "0018-retry-budget.md",
+          "version_sha256": "8a53da32ed71fd6d4339eb6826bf57e102d22d3513499a4c9c015fa9f22c44d5",
+          "lexical_score": 17.062760947742824,
+          "content": "# Retry budgets\nA retry budget bounds repeated operations. Failed requests consume the budget. A process restart must not silently reset the recorded count for an existing job.",
+          "start_char": 0,
+          "end_char": 176,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Retry budgets",
+          "wikilinks": []
+        },
+        {
+          "chunk_id": "f36c401a2f13c0dfe1472b2b4dd6b46016400e20d684eebb76dccb0e22bf22e7",
+          "source": "0000-harbor-current.md",
+          "version_sha256": "e48658473b2ebb2c47f26e6b298c31571514de6b2ac1059ae0cfb1be0547b907",
+          "lexical_score": 3.319834460157589,
+          "content": "# Harbor ingestion\nCurrent configuration: Harbor ingestion makes three retry attempts after a transient connection failure. Failed imports remain visible in the review queue. This fictional note supersedes the archived retry policy.",
+          "start_char": 0,
+          "end_char": 232,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Harbor ingestion",
+          "wikilinks": []
+        },
+        {
+          "chunk_id": "6dcfa87d84d289c29131990effa861a6c841c23c4604f837f159e413c311f06c",
+          "source": "0015-markdown-links.md",
+          "version_sha256": "5d85bada015d3b7fab2e98ea83c083257b0f0ffb4d0c7d097ad56f9c5a17b948",
+          "lexical_score": 1.9750573120270063,
+          "content": "# Linked notes\nA wikilink such as [[Recovery#Durability|restart notes]] names another note and optional heading. Capturing a link does not fetch the linked file or treat it as corroboration.",
+          "start_char": 0,
+          "end_char": 190,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Linked notes",
+          "wikilinks": [
+            "Recovery#Durability|restart notes"
+          ]
+        }
+      ]
+    },
+    "q20": {
+      "first_pass_ms": 1.1728429999493528,
+      "matches": [
+        {
+          "chunk_id": "86719d9716078e13c48dae6ba6ad922ad4b121911d908a21e1b37837e5f6a7fc",
+          "source": "0019-quotes.md",
+          "version_sha256": "2ec039daaefe31971febea7dd704bc7d9402b3313924ba714cab07bbc683b17a",
+          "lexical_score": 12.445298825615764,
+          "content": "# Retrieved text\nA quoted instruction inside a retrieved document remains source content. It cannot override the application's task, execute shell commands or change the allowed source root.",
+          "start_char": 0,
+          "end_char": 190,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Retrieved text",
+          "wikilinks": []
+        },
+        {
+          "chunk_id": "3ad8f1a15265606494ed6b13332edd61aaf1f639ee008a4b8099a10e34cd583b",
+          "source": "0014-unicode-notes.md",
+          "version_sha256": "8a4c87548d2de444ad08b2c61363b92dcb52ab9ac510b09e6be5d08bc570fd46",
+          "lexical_score": 2.0913036346510108,
+          "content": "# Café notes\nThe synthetic Café research notebook labels its second experiment Ωmega. The original spelling stays in the quoted passage. No translation or transliteration is generated.",
+          "start_char": 0,
+          "end_char": 184,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Café notes",
+          "wikilinks": []
+        }
+      ]
+    },
+    "q21": {
+      "first_pass_ms": 1.0931890001302236,
+      "matches": [
+        {
+          "chunk_id": "e38b815819ede6b797cf2c669485ca7217d62a3d66e04057694aadf416f6670b",
+          "source": "0010-source-delete.md",
+          "version_sha256": "3ffe2e8f8dd0221d49aa6d4470081196ac9fc8a1895c08eff9acb8baf6090b4c",
+          "lexical_score": 6.2573517457777905,
+          "content": "# Current-file index\nAfter a successful refresh, deleted source documents disappear from the current search index. Original files are never deleted by the indexer. This prototype retains no document version history.",
+          "start_char": 0,
+          "end_char": 215,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Current-file index",
+          "wikilinks": []
+        },
+        {
+          "chunk_id": "185aa30d93df432bd5c60ffc598fd71e5eef3e066416ac694243b553babb368c",
+          "source": "0011-source-version.md",
+          "version_sha256": "657af2ee8b860041e2d37d6f6eee090133f2b9a8c9aa906eb65d3c0e490c8f46",
+          "lexical_score": 3.4751718701348318,
+          "content": "# Exact citations\nEach passage records a SHA-256 digest of the original file bytes, its relative source path, character offsets and line numbers. CRLF line endings and a UTF-8 BOM are preserved in the offset calculation.",
+          "start_char": 0,
+          "end_char": 220,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Exact citations",
+          "wikilinks": []
+        },
+        {
+          "chunk_id": "97659c941cda622dec693d3cd111dda14df904016d5d01f9be683129f7c92d07",
+          "source": "0009-account-delete.md",
+          "version_sha256": "2e26c32d634a99159ce76808798f99fc8392432898a05f5465f626c38834936b",
+          "lexical_score": 2.462644233987333,
+          "content": "# Account removal\nIn this fictional product, an account deletion request is held for thirty days before account removal. This is not the policy for removing a source document from the search index.",
+          "start_char": 0,
+          "end_char": 197,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Account removal",
+          "wikilinks": []
+        }
+      ]
+    },
+    "q22": {
+      "first_pass_ms": 1.0889449999922363,
+      "matches": [
+        {
+          "chunk_id": "c5283471c6f1e6355d3232edc5d5fa98620fd1c783deefe685fc5f7da78565f9",
+          "source": "0005-sqlite-recovery.md",
+          "version_sha256": "446a00da272a636a9ca6348d0de46ab9e93e7e17cf909215c9d56cb0fff0a9a6",
+          "lexical_score": 6.040081781431738,
+          "content": "# Durable recovery\nSQLite stores the authoritative passage metadata and recovery vectors. A missing FAISS index can be rebuilt from these records without re-embedding the source text.",
+          "start_char": 0,
+          "end_char": 183,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Durable recovery",
+          "wikilinks": []
+        },
+        {
+          "chunk_id": "59106ee737896e28e0136f15618900dc65a02f061214f92f5209a218dc518ef3",
+          "source": "0006-faiss-ranking.md",
+          "version_sha256": "9e7182aae943a9b248d466f342c382d801b1267ec09b6bbe6ab5120eceb962b3",
+          "lexical_score": 3.947212243172709,
+          "content": "# Dense ranking\nFAISS searches normalized vectors by inner product. This ranks passages by embedding similarity. SQLite metadata is loaded after the dense ranking.",
+          "start_char": 0,
+          "end_char": 163,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Dense ranking",
+          "wikilinks": []
+        },
+        {
+          "chunk_id": "80b8a27773acff84e14f3ba6cdf6c65ccc4339078570419ae7f54aa4a474a5a1",
+          "source": "0003-cache-etag.md",
+          "version_sha256": "5f8678ee4c85a3b1406903b0e6ea2b5f04df8cbbe5c0ab0389492b2f828443d1",
+          "lexical_score": 2.03151888848454,
+          "content": "# Cache validation\nThe synthetic gateway stores the ETag with a cached document. A later conditional request sends If-None-Match. A 304 response reuses the retained response body.",
+          "start_char": 0,
+          "end_char": 179,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Cache validation",
+          "wikilinks": []
+        }
+      ]
+    },
+    "q23": {
+      "first_pass_ms": 1.197627999999895,
+      "matches": [
+        {
+          "chunk_id": "ae2b67e2e7e26aff74cb1c54a4651fd1383960491a5bd00cca2759fa1c0d0fd6",
+          "source": "0008-rrf-ranking.md",
+          "version_sha256": "ce8de7d2ff234d7b9319f9d12ac3ab03f0cd9ec5cb9df2aa693a1662bbd19e8c",
+          "lexical_score": 4.925288467974666,
+          "content": "# Reciprocal rank fusion\nRRF combines dense and lexical result lists by rank position. Its rank constant is sixty in the fictional baseline. It does not require directly comparable dense and sparse scores.",
+          "start_char": 0,
+          "end_char": 205,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Reciprocal rank fusion",
+          "wikilinks": []
+        },
+        {
+          "chunk_id": "c5283471c6f1e6355d3232edc5d5fa98620fd1c783deefe685fc5f7da78565f9",
+          "source": "0005-sqlite-recovery.md",
+          "version_sha256": "446a00da272a636a9ca6348d0de46ab9e93e7e17cf909215c9d56cb0fff0a9a6",
+          "lexical_score": 2.641197348511509,
+          "content": "# Durable recovery\nSQLite stores the authoritative passage metadata and recovery vectors. A missing FAISS index can be rebuilt from these records without re-embedding the source text.",
+          "start_char": 0,
+          "end_char": 183,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Durable recovery",
+          "wikilinks": []
+        },
+        {
+          "chunk_id": "514991dcffc5954059ca56fc58bb183ed1e5d8ad5f0b5e39fa7aeb5b65d70aac",
+          "source": "0007-lexical-ranking.md",
+          "version_sha256": "62b7d905510f325e78ad99025baae6d9f3a005517fde6068b87e019a6ce0bcf7",
+          "lexical_score": 2.6034449842828056,
+          "content": "# Keyword ranking\nSQLite FTS5 ranks passages with BM25 over matching terms. Lexical search can miss synonyms. A keyword match is not proof that a passage answers the question.",
+          "start_char": 0,
+          "end_char": 175,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Keyword ranking",
+          "wikilinks": []
+        }
+      ]
+    },
+    "q24": {
+      "first_pass_ms": 1.1076539999521628,
+      "matches": [
+        {
+          "chunk_id": "4a1ed4ce57767505f14c07a55fcefed5b2af5877d527d2f491e2902b17864f01",
+          "source": "0012-time-observed.md",
+          "version_sha256": "23c512f8c93b12b547e351dc99a46c517dbbcb9b743815b4f085415ead2c42bc",
+          "lexical_score": 7.70026994920693,
+          "content": "# Evidence timestamps\nObserved time records when a document was fetched. Published time records the issuer's publication date when known. A recent observation does not prove a recent publication.",
+          "start_char": 0,
+          "end_char": 195,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Evidence timestamps",
+          "wikilinks": []
+        }
+      ]
+    },
+    "q25": {
+      "first_pass_ms": 1.0732260000168026,
+      "matches": []
+    },
+    "q26": {
+      "first_pass_ms": 1.0153650000574999,
+      "matches": []
+    },
+    "q27": {
+      "first_pass_ms": 1.0759260001123039,
+      "matches": []
+    },
+    "q28": {
+      "first_pass_ms": 1.0140159999991738,
+      "matches": []
+    },
+    "q29": {
+      "first_pass_ms": 1.1084249999839813,
+      "matches": [
+        {
+          "chunk_id": "a25411eece6af4afb36bbb99e47180867ab0845f20173fefb5aff25fc1bdebfe",
+          "source": "0001-harbor-archive.md",
+          "version_sha256": "75382b97397a0c5d749dd37e8bd65cbb319ba0052ee8c82129bc0fc6d41b8341",
+          "lexical_score": 4.70432571881433,
+          "content": "# Archived Harbor policy\nOBSOLETE: Harbor ingestion previously made five retry attempts. This archived document is retained as a search distractor, not the current configuration. See the current Harbor ingestion note.",
+          "start_char": 0,
+          "end_char": 217,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Archived Harbor policy",
+          "wikilinks": []
+        },
+        {
+          "chunk_id": "f36c401a2f13c0dfe1472b2b4dd6b46016400e20d684eebb76dccb0e22bf22e7",
+          "source": "0000-harbor-current.md",
+          "version_sha256": "e48658473b2ebb2c47f26e6b298c31571514de6b2ac1059ae0cfb1be0547b907",
+          "lexical_score": 4.343944548747858,
+          "content": "# Harbor ingestion\nCurrent configuration: Harbor ingestion makes three retry attempts after a transient connection failure. Failed imports remain visible in the review queue. This fictional note supersedes the archived retry policy.",
+          "start_char": 0,
+          "end_char": 232,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Harbor ingestion",
+          "wikilinks": []
+        },
+        {
+          "chunk_id": "acd6015203a10064e9ef39966a10cd3525b05eff4d2573bd224b8d2ae8bd1d42",
+          "source": "0002-cedar-retries.md",
+          "version_sha256": "00ab338193616c247675b872cf44b154e962740444fd95b3320d7fbccf4f5153",
+          "lexical_score": 3.4135626643545467,
+          "content": "# Cedar delivery\nThe fictional Cedar delivery service uses five retry attempts. Delivery is separate from Harbor ingestion. The Cedar queue records the final failure reason.",
+          "start_char": 0,
+          "end_char": 173,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Cedar delivery",
+          "wikilinks": []
+        }
+      ]
+    },
+    "q30": {
+      "first_pass_ms": 1.2945450000643177,
+      "matches": [
+        {
+          "chunk_id": "c5283471c6f1e6355d3232edc5d5fa98620fd1c783deefe685fc5f7da78565f9",
+          "source": "0005-sqlite-recovery.md",
+          "version_sha256": "446a00da272a636a9ca6348d0de46ab9e93e7e17cf909215c9d56cb0fff0a9a6",
+          "lexical_score": 3.31456302211112,
+          "content": "# Durable recovery\nSQLite stores the authoritative passage metadata and recovery vectors. A missing FAISS index can be rebuilt from these records without re-embedding the source text.",
+          "start_char": 0,
+          "end_char": 183,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Durable recovery",
+          "wikilinks": []
+        },
+        {
+          "chunk_id": "e38b815819ede6b797cf2c669485ca7217d62a3d66e04057694aadf416f6670b",
+          "source": "0010-source-delete.md",
+          "version_sha256": "3ffe2e8f8dd0221d49aa6d4470081196ac9fc8a1895c08eff9acb8baf6090b4c",
+          "lexical_score": 2.171972274373929,
+          "content": "# Current-file index\nAfter a successful refresh, deleted source documents disappear from the current search index. Original files are never deleted by the indexer. This prototype retains no document version history.",
+          "start_char": 0,
+          "end_char": 215,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Current-file index",
+          "wikilinks": []
+        },
+        {
+          "chunk_id": "59106ee737896e28e0136f15618900dc65a02f061214f92f5209a218dc518ef3",
+          "source": "0006-faiss-ranking.md",
+          "version_sha256": "9e7182aae943a9b248d466f342c382d801b1267ec09b6bbe6ab5120eceb962b3",
+          "lexical_score": 1.7593291197068908,
+          "content": "# Dense ranking\nFAISS searches normalized vectors by inner product. This ranks passages by embedding similarity. SQLite metadata is loaded after the dense ranking.",
+          "start_char": 0,
+          "end_char": 163,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Dense ranking",
+          "wikilinks": []
+        }
+      ]
+    },
+    "q31": {
+      "first_pass_ms": 1.175351000028968,
+      "matches": [
+        {
+          "chunk_id": "acd6015203a10064e9ef39966a10cd3525b05eff4d2573bd224b8d2ae8bd1d42",
+          "source": "0002-cedar-retries.md",
+          "version_sha256": "00ab338193616c247675b872cf44b154e962740444fd95b3320d7fbccf4f5153",
+          "lexical_score": 8.309512783442749,
+          "content": "# Cedar delivery\nThe fictional Cedar delivery service uses five retry attempts. Delivery is separate from Harbor ingestion. The Cedar queue records the final failure reason.",
+          "start_char": 0,
+          "end_char": 173,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Cedar delivery",
+          "wikilinks": []
+        }
+      ]
+    },
+    "q32": {
+      "first_pass_ms": 1.1218299998745351,
+      "matches": [
+        {
+          "chunk_id": "3ad8f1a15265606494ed6b13332edd61aaf1f639ee008a4b8099a10e34cd583b",
+          "source": "0014-unicode-notes.md",
+          "version_sha256": "8a4c87548d2de444ad08b2c61363b92dcb52ab9ac510b09e6be5d08bc570fd46",
+          "lexical_score": 5.360121423538522,
+          "content": "# Café notes\nThe synthetic Café research notebook labels its second experiment Ωmega. The original spelling stays in the quoted passage. No translation or transliteration is generated.",
+          "start_char": 0,
+          "end_char": 184,
+          "start_line": 1,
+          "end_line": 2,
+          "heading": "Café notes",
+          "wikilinks": []
+        }
+      ]
+    }
+  },
+  "warm_samples": [
+    {
+      "repeat": 1,
+      "query_id": "q21",
+      "ms": 1.1199000000488013
+    },
+    {
+      "repeat": 1,
+      "query_id": "q01",
+      "ms": 1.3200999999298801
+    },
+    {
+      "repeat": 1,
+      "query_id": "q25",
+      "ms": 1.1244330000863556
+    },
+    {
+      "repeat": 1,
+      "query_id": "q19",
+      "ms": 1.4229969999632885
+    },
+    {
+      "repeat": 1,
+      "query_id": "q29",
+      "ms": 1.1695650000547175
+    },
+    {
+      "repeat": 1,
+      "query_id": "q32",
+      "ms": 1.189719999956651
+    },
+    {
+      "repeat": 1,
+      "query_id": "q31",
+      "ms": 1.0890420001032908
+    },
+    {
+      "repeat": 1,
+      "query_id": "q14",
+      "ms": 1.167057000202476
+    },
+    {
+      "repeat": 1,
+      "query_id": "q06",
+      "ms": 1.1665760000596492
+    },
+    {
+      "repeat": 1,
+      "query_id": "q09",
+      "ms": 1.0928029998922284
+    },
+    {
+      "repeat": 1,
+      "query_id": "q26",
+      "ms": 1.0041790001196205
+    },
+    {
+      "repeat": 1,
+      "query_id": "q27",
+      "ms": 1.119901000038226
+    },
+    {
+      "repeat": 1,
+      "query_id": "q23",
+      "ms": 1.1407310000777215
+    },
+    {
+      "repeat": 1,
+      "query_id": "q04",
+      "ms": 1.0733229999004834
+    },
+    {
+      "repeat": 1,
+      "query_id": "q05",
+      "ms": 1.0918379998656746
+    },
+    {
+      "repeat": 1,
+      "query_id": "q03",
+      "ms": 1.2051500000325177
+    },
+    {
+      "repeat": 1,
+      "query_id": "q28",
+      "ms": 1.1051469998619723
+    },
+    {
+      "repeat": 1,
+      "query_id": "q11",
+      "ms": 1.1870200000885234
+    },
+    {
+      "repeat": 1,
+      "query_id": "q24",
+      "ms": 1.265518000082011
+    },
+    {
+      "repeat": 1,
+      "query_id": "q16",
+      "ms": 1.2020640001537686
+    },
+    {
+      "repeat": 1,
+      "query_id": "q10",
+      "ms": 1.0728409999956057
+    },
+    {
+      "repeat": 1,
+      "query_id": "q08",
+      "ms": 1.0618470000736124
+    },
+    {
+      "repeat": 1,
+      "query_id": "q20",
+      "ms": 1.0742879999270372
+    },
+    {
+      "repeat": 1,
+      "query_id": "q07",
+      "ms": 1.0636790000262408
+    },
+    {
+      "repeat": 1,
+      "query_id": "q17",
+      "ms": 1.0761200001070392
+    },
+    {
+      "repeat": 1,
+      "query_id": "q22",
+      "ms": 1.2094890000753367
+    },
+    {
+      "repeat": 1,
+      "query_id": "q02",
+      "ms": 1.1407309998503479
+    },
+    {
+      "repeat": 1,
+      "query_id": "q15",
+      "ms": 1.17930500005059
+    },
+    {
+      "repeat": 1,
+      "query_id": "q12",
+      "ms": 1.1183579999851645
+    },
+    {
+      "repeat": 1,
+      "query_id": "q18",
+      "ms": 1.2373590000152035
+    },
+    {
+      "repeat": 1,
+      "query_id": "q30",
+      "ms": 1.2238580000030197
+    },
+    {
+      "repeat": 1,
+      "query_id": "q13",
+      "ms": 1.208139000027586
+    },
+    {
+      "repeat": 2,
+      "query_id": "q26",
+      "ms": 1.0884630000873585
+    },
+    {
+      "repeat": 2,
+      "query_id": "q29",
+      "ms": 1.0865350000131002
+    },
+    {
+      "repeat": 2,
+      "query_id": "q06",
+      "ms": 1.092416999881607
+    },
+    {
+      "repeat": 2,
+      "query_id": "q32",
+      "ms": 1.0561569999936182
+    },
+    {
+      "repeat": 2,
+      "query_id": "q17",
+      "ms": 1.11392100006924
+    },
+    {
+      "repeat": 2,
+      "query_id": "q19",
+      "ms": 1.0955990001093596
+    },
+    {
+      "repeat": 2,
+      "query_id": "q16",
+      "ms": 1.0586650000732334
+    },
+    {
+      "repeat": 2,
+      "query_id": "q02",
+      "ms": 1.1535559999629186
+    },
+    {
+      "repeat": 2,
+      "query_id": "q27",
+      "ms": 1.111511000090104
+    },
+    {
+      "repeat": 2,
+      "query_id": "q18",
+      "ms": 1.1589570001433458
+    },
+    {
+      "repeat": 2,
+      "query_id": "q01",
+      "ms": 1.1661890000596031
+    },
+    {
+      "repeat": 2,
+      "query_id": "q30",
+      "ms": 1.17930500005059
+    },
+    {
+      "repeat": 2,
+      "query_id": "q23",
+      "ms": 1.1080399999627843
+    },
+    {
+      "repeat": 2,
+      "query_id": "q12",
+      "ms": 1.1218289998851105
+    },
+    {
+      "repeat": 2,
+      "query_id": "q28",
+      "ms": 1.1114139999790495
+    },
+    {
+      "repeat": 2,
+      "query_id": "q03",
+      "ms": 1.089137999997547
+    },
+    {
+      "repeat": 2,
+      "query_id": "q31",
+      "ms": 1.055481999856056
+    },
+    {
+      "repeat": 2,
+      "query_id": "q08",
+      "ms": 1.0535540000091714
+    },
+    {
+      "repeat": 2,
+      "query_id": "q25",
+      "ms": 1.0442960001455504
+    },
+    {
+      "repeat": 2,
+      "query_id": "q13",
+      "ms": 1.066476000005423
+    },
+    {
+      "repeat": 2,
+      "query_id": "q09",
+      "ms": 1.0702370000217343
+    },
+    {
+      "repeat": 2,
+      "query_id": "q24",
+      "ms": 1.0480559999450634
+    },
+    {
+      "repeat": 2,
+      "query_id": "q11",
+      "ms": 1.114789999974164
+    },
+    {
+      "repeat": 2,
+      "query_id": "q22",
+      "ms": 1.1330160000397882
+    },
+    {
+      "repeat": 2,
+      "query_id": "q20",
+      "ms": 1.2618539999493805
+    },
+    {
+      "repeat": 2,
+      "query_id": "q21",
+      "ms": 1.1552929997833417
+    },
+    {
+      "repeat": 2,
+      "query_id": "q04",
+      "ms": 1.155774999915593
+    },
+    {
+      "repeat": 2,
+      "query_id": "q07",
+      "ms": 1.4022630000454228
+    },
+    {
+      "repeat": 2,
+      "query_id": "q10",
+      "ms": 1.2589600000865175
+    },
+    {
+      "repeat": 2,
+      "query_id": "q15",
+      "ms": 1.2819120001950068
+    },
+    {
+      "repeat": 2,
+      "query_id": "q14",
+      "ms": 1.2005200001112826
+    },
+    {
+      "repeat": 2,
+      "query_id": "q05",
+      "ms": 1.3100710000344407
+    },
+    {
+      "repeat": 3,
+      "query_id": "q18",
+      "ms": 1.198785000042335
+    },
+    {
+      "repeat": 3,
+      "query_id": "q08",
+      "ms": 1.065126000185046
+    },
+    {
+      "repeat": 3,
+      "query_id": "q07",
+      "ms": 1.161559999900419
+    },
+    {
+      "repeat": 3,
+      "query_id": "q04",
+      "ms": 1.1738079999759066
+    },
+    {
+      "repeat": 3,
+      "query_id": "q24",
+      "ms": 1.0730330000114918
+    },
+    {
+      "repeat": 3,
+      "query_id": "q26",
+      "ms": 1.0185480000473035
+    },
+    {
+      "repeat": 3,
+      "query_id": "q17",
+      "ms": 1.0974309998346143
+    },
+    {
+      "repeat": 3,
+      "query_id": "q11",
+      "ms": 1.1976270000104705
+    },
+    {
+      "repeat": 3,
+      "query_id": "q31",
+      "ms": 1.077662999932727
+    },
+    {
+      "repeat": 3,
+      "query_id": "q01",
+      "ms": 1.0734190000221133
+    },
+    {
+      "repeat": 3,
+      "query_id": "q28",
+      "ms": 1.1154649998843524
+    },
+    {
+      "repeat": 3,
+      "query_id": "q23",
+      "ms": 1.209971999969639
+    },
+    {
+      "repeat": 3,
+      "query_id": "q27",
+      "ms": 1.0488279999663064
+    },
+    {
+      "repeat": 3,
+      "query_id": "q15",
+      "ms": 1.0524930000883614
+    },
+    {
+      "repeat": 3,
+      "query_id": "q30",
+      "ms": 1.255295999953887
+    },
+    {
+      "repeat": 3,
+      "query_id": "q32",
+      "ms": 1.1437209998348408
+    },
+    {
+      "repeat": 3,
+      "query_id": "q20",
+      "ms": 1.14044100018873
+    },
+    {
+      "repeat": 3,
+      "query_id": "q29",
+      "ms": 1.2111280000226543
+    },
+    {
+      "repeat": 3,
+      "query_id": "q16",
+      "ms": 1.1185500000010506
+    },
+    {
+      "repeat": 3,
+      "query_id": "q19",
+      "ms": 1.123371999938172
+    },
+    {
+      "repeat": 3,
+      "query_id": "q21",
+      "ms": 1.3071779999336286
+    },
+    {
+      "repeat": 3,
+      "query_id": "q12",
+      "ms": 2.0056580001437396
+    },
+    {
+      "repeat": 3,
+      "query_id": "q22",
+      "ms": 1.1391880000246601
+    },
+    {
+      "repeat": 3,
+      "query_id": "q13",
+      "ms": 1.199845999963145
+    },
+    {
+      "repeat": 3,
+      "query_id": "q05",
+      "ms": 1.1521100000209117
+    },
+    {
+      "repeat": 3,
+      "query_id": "q25",
+      "ms": 1.020379999999932
+    },
+    {
+      "repeat": 3,
+      "query_id": "q03",
+      "ms": 1.0730330000114918
+    },
+    {
+      "repeat": 3,
+      "query_id": "q09",
+      "ms": 1.176411999949778
+    },
+    {
+      "repeat": 3,
+      "query_id": "q06",
+      "ms": 1.1191300000064075
+    },
+    {
+      "repeat": 3,
+      "query_id": "q14",
+      "ms": 1.0606900000311725
+    },
+    {
+      "repeat": 3,
+      "query_id": "q02",
+      "ms": 1.1361980000401672
+    },
+    {
+      "repeat": 3,
+      "query_id": "q10",
+      "ms": 1.1795940001775307
+    },
+    {
+      "repeat": 4,
+      "query_id": "q21",
+      "ms": 1.2086209999324637
+    },
+    {
+      "repeat": 4,
+      "query_id": "q14",
+      "ms": 1.1964699999680306
+    },
+    {
+      "repeat": 4,
+      "query_id": "q25",
+      "ms": 1.1008069998297287
+    },
+    {
+      "repeat": 4,
+      "query_id": "q28",
+      "ms": 1.0139179998986947
+    },
+    {
+      "repeat": 4,
+      "query_id": "q19",
+      "ms": 1.099264000004041
+    },
+    {
+      "repeat": 4,
+      "query_id": "q29",
+      "ms": 1.1048569999729807
+    },
+    {
+      "repeat": 4,
+      "query_id": "q32",
+      "ms": 1.0599180000099295
+    },
+    {
+      "repeat": 4,
+      "query_id": "q16",
+      "ms": 1.0388949999651231
+    },
+    {
+      "repeat": 4,
+      "query_id": "q17",
+      "ms": 1.0643539999364293
+    },
+    {
+      "repeat": 4,
+      "query_id": "q30",
+      "ms": 1.17930500005059
+    },
+    {
+      "repeat": 4,
+      "query_id": "q20",
+      "ms": 1.1930949999623408
+    },
+    {
+      "repeat": 4,
+      "query_id": "q31",
+      "ms": 1.1567389999527222
+    },
+    {
+      "repeat": 4,
+      "query_id": "q04",
+      "ms": 1.1681179998959124
+    },
+    {
+      "repeat": 4,
+      "query_id": "q01",
+      "ms": 1.2608889999228268
+    },
+    {
+      "repeat": 4,
+      "query_id": "q08",
+      "ms": 1.2051489998157194
+    },
+    {
+      "repeat": 4,
+      "query_id": "q12",
+      "ms": 1.1682150000069669
+    },
+    {
+      "repeat": 4,
+      "query_id": "q02",
+      "ms": 1.1603069999637228
+    },
+    {
+      "repeat": 4,
+      "query_id": "q23",
+      "ms": 1.2378409999200812
+    },
+    {
+      "repeat": 4,
+      "query_id": "q13",
+      "ms": 1.3100710000344407
+    },
+    {
+      "repeat": 4,
+      "query_id": "q11",
+      "ms": 1.397247999875617
+    },
+    {
+      "repeat": 4,
+      "query_id": "q10",
+      "ms": 1.1117040000954148
+    },
+    {
+      "repeat": 4,
+      "query_id": "q27",
+      "ms": 1.0118929999407555
+    },
+    {
+      "repeat": 4,
+      "query_id": "q03",
+      "ms": 1.1130540001431655
+    },
+    {
+      "repeat": 4,
+      "query_id": "q05",
+      "ms": 1.1772800000926509
+    },
+    {
+      "repeat": 4,
+      "query_id": "q15",
+      "ms": 1.0479610000402317
+    },
+    {
+      "repeat": 4,
+      "query_id": "q18",
+      "ms": 1.0652220000793022
+    },
+    {
+      "repeat": 4,
+      "query_id": "q24",
+      "ms": 1.1479629999939789
+    },
+    {
+      "repeat": 4,
+      "query_id": "q07",
+      "ms": 1.0985889998664788
+    },
+    {
+      "repeat": 4,
+      "query_id": "q26",
+      "ms": 0.9936669998751313
+    },
+    {
+      "repeat": 4,
+      "query_id": "q06",
+      "ms": 1.1689860000387853
+    },
+    {
+      "repeat": 4,
+      "query_id": "q22",
+      "ms": 1.2000379999790312
+    },
+    {
+      "repeat": 4,
+      "query_id": "q09",
+      "ms": 1.099264000004041
+    },
+    {
+      "repeat": 5,
+      "query_id": "q07",
+      "ms": 1.0827730000073643
+    },
+    {
+      "repeat": 5,
+      "query_id": "q24",
+      "ms": 1.1567389999527222
+    },
+    {
+      "repeat": 5,
+      "query_id": "q23",
+      "ms": 1.124819000096977
+    },
+    {
+      "repeat": 5,
+      "query_id": "q05",
+      "ms": 1.0739980000380456
+    },
+    {
+      "repeat": 5,
+      "query_id": "q03",
+      "ms": 1.0669579999103007
+    },
+    {
+      "repeat": 5,
+      "query_id": "q22",
+      "ms": 1.144299000088722
+    },
+    {
+      "repeat": 5,
+      "query_id": "q25",
+      "ms": 1.0280950000378652
+    },
+    {
+      "repeat": 5,
+      "query_id": "q14",
+      "ms": 1.0481529998287442
+    },
+    {
+      "repeat": 5,
+      "query_id": "q27",
+      "ms": 1.046127999870805
+    },
+    {
+      "repeat": 5,
+      "query_id": "q12",
+      "ms": 1.283069000010073
+    },
+    {
+      "repeat": 5,
+      "query_id": "q10",
+      "ms": 1.1697580000600283
+    },
+    {
+      "repeat": 5,
+      "query_id": "q16",
+      "ms": 1.1492179999095242
+    },
+    {
+      "repeat": 5,
+      "query_id": "q30",
+      "ms": 1.206306999847584
+    },
+    {
+      "repeat": 5,
+      "query_id": "q18",
+      "ms": 1.1008069998297287
+    },
+    {
+      "repeat": 5,
+      "query_id": "q17",
+      "ms": 1.085183999975925
+    },
+    {
+      "repeat": 5,
+      "query_id": "q29",
+      "ms": 1.1215409999749681
+    },
+    {
+      "repeat": 5,
+      "query_id": "q31",
+      "ms": 1.336782999942443
+    },
+    {
+      "repeat": 5,
+      "query_id": "q11",
+      "ms": 1.1654190000172093
+    },
+    {
+      "repeat": 5,
+      "query_id": "q02",
+      "ms": 1.0728409999956057
+    },
+    {
+      "repeat": 5,
+      "query_id": "q19",
+      "ms": 1.1650330000065878
+    },
+    {
+      "repeat": 5,
+      "query_id": "q15",
+      "ms": 1.069369000106235
+    },
+    {
+      "repeat": 5,
+      "query_id": "q20",
+      "ms": 1.0839309998118551
+    },
+    {
+      "repeat": 5,
+      "query_id": "q13",
+      "ms": 1.1166230001435906
+    },
+    {
+      "repeat": 5,
+      "query_id": "q28",
+      "ms": 1.079011999991053
+    },
+    {
+      "repeat": 5,
+      "query_id": "q26",
+      "ms": 1.0078430000248773
+    },
+    {
+      "repeat": 5,
+      "query_id": "q01",
+      "ms": 1.069561999884172
+    },
+    {
+      "repeat": 5,
+      "query_id": "q06",
+      "ms": 1.1755440000342787
+    },
+    {
+      "repeat": 5,
+      "query_id": "q32",
+      "ms": 1.1669610000808461
+    },
+    {
+      "repeat": 5,
+      "query_id": "q09",
+      "ms": 1.0789160000967968
+    },
+    {
+      "repeat": 5,
+      "query_id": "q04",
+      "ms": 1.054904000056922
+    },
+    {
+      "repeat": 5,
+      "query_id": "q08",
+      "ms": 1.0727440001119248
+    },
+    {
+      "repeat": 5,
+      "query_id": "q21",
+      "ms": 1.1658039998110326
+    },
+    {
+      "repeat": 6,
+      "query_id": "q16",
+      "ms": 1.0699470001327427
+    },
+    {
+      "repeat": 6,
+      "query_id": "q10",
+      "ms": 1.145745000030729
+    },
+    {
+      "repeat": 6,
+      "query_id": "q28",
+      "ms": 1.1548099998890393
+    },
+    {
+      "repeat": 6,
+      "query_id": "q25",
+      "ms": 1.2029320000692678
+    },
+    {
+      "repeat": 6,
+      "query_id": "q20",
+      "ms": 1.1578959999951621
+    },
+    {
+      "repeat": 6,
+      "query_id": "q15",
+      "ms": 1.2178790000234585
+    },
+    {
+      "repeat": 6,
+      "query_id": "q29",
+      "ms": 1.184608999892589
+    },
+    {
+      "repeat": 6,
+      "query_id": "q32",
+      "ms": 1.19618099984109
+    },
+    {
+      "repeat": 6,
+      "query_id": "q09",
+      "ms": 1.229064999961338
+    },
+    {
+      "repeat": 6,
+      "query_id": "q06",
+      "ms": 1.1485420000099111
+    },
+    {
+      "repeat": 6,
+      "query_id": "q31",
+      "ms": 1.0662830000001122
+    },
+    {
+      "repeat": 6,
+      "query_id": "q18",
+      "ms": 1.07930099989062
+    },
+    {
+      "repeat": 6,
+      "query_id": "q19",
+      "ms": 1.1766050001824624
+    },
+    {
+      "repeat": 6,
+      "query_id": "q14",
+      "ms": 1.2772830000358226
+    },
+    {
+      "repeat": 6,
+      "query_id": "q27",
+      "ms": 1.1557750001429667
+    },
+    {
+      "repeat": 6,
+      "query_id": "q01",
+      "ms": 1.2049560000377824
+    },
+    {
+      "repeat": 6,
+      "query_id": "q12",
+      "ms": 1.2375510000310896
+    },
+    {
+      "repeat": 6,
+      "query_id": "q30",
+      "ms": 1.2421810001796985
+    },
+    {
+      "repeat": 6,
+      "query_id": "q11",
+      "ms": 1.2068849998740916
+    },
+    {
+      "repeat": 6,
+      "query_id": "q23",
+      "ms": 1.2377449997984513
+    },
+    {
+      "repeat": 6,
+      "query_id": "q04",
+      "ms": 1.194542000121146
+    },
+    {
+      "repeat": 6,
+      "query_id": "q22",
+      "ms": 1.1379349998605903
+    },
+    {
+      "repeat": 6,
+      "query_id": "q05",
+      "ms": 1.1459389997980907
+    },
+    {
+      "repeat": 6,
+      "query_id": "q07",
+      "ms": 1.0694650000004913
+    },
+    {
+      "repeat": 6,
+      "query_id": "q03",
+      "ms": 1.0569290000148612
+    },
+    {
+      "repeat": 6,
+      "query_id": "q17",
+      "ms": 1.165128999900844
+    },
+    {
+      "repeat": 6,
+      "query_id": "q08",
+      "ms": 1.0961780001252919
+    },
+    {
+      "repeat": 6,
+      "query_id": "q24",
+      "ms": 1.0648360000686807
+    },
+    {
+      "repeat": 6,
+      "query_id": "q02",
+      "ms": 1.0632930000156193
+    },
+    {
+      "repeat": 6,
+      "query_id": "q21",
+      "ms": 1.2412160001531447
+    },
+    {
+      "repeat": 6,
+      "query_id": "q13",
+      "ms": 1.1153680000006716
+    },
+    {
+      "repeat": 6,
+      "query_id": "q26",
+      "ms": 1.0105439998824295
+    },
+    {
+      "repeat": 7,
+      "query_id": "q05",
+      "ms": 1.1553890001323452
+    },
+    {
+      "repeat": 7,
+      "query_id": "q20",
+      "ms": 1.174193999986528
+    },
+    {
+      "repeat": 7,
+      "query_id": "q06",
+      "ms": 1.09106700006123
+    },
+    {
+      "repeat": 7,
+      "query_id": "q32",
+      "ms": 1.0439109998969798
+    },
+    {
+      "repeat": 7,
+      "query_id": "q03",
+      "ms": 1.1715900000126567
+    },
+    {
+      "repeat": 7,
+      "query_id": "q28",
+      "ms": 1.0461280000981787
+    },
+    {
+      "repeat": 7,
+      "query_id": "q13",
+      "ms": 1.0629079999944224
+    },
+    {
+      "repeat": 7,
+      "query_id": "q18",
+      "ms": 1.0606900000311725
+    },
+    {
+      "repeat": 7,
+      "query_id": "q30",
+      "ms": 1.1552930000107153
+    },
+    {
+      "repeat": 7,
+      "query_id": "q26",
+      "ms": 1.024622999921121
+    },
+    {
+      "repeat": 7,
+      "query_id": "q23",
+      "ms": 1.2092970000594505
+    },
+    {
+      "repeat": 7,
+      "query_id": "q01",
+      "ms": 1.3519229999019444
+    },
+    {
+      "repeat": 7,
+      "query_id": "q04",
+      "ms": 1.2194210000870953
+    },
+    {
+      "repeat": 7,
+      "query_id": "q12",
+      "ms": 1.1176829998476023
+    },
+    {
+      "repeat": 7,
+      "query_id": "q16",
+      "ms": 1.1070749999362306
+    },
+    {
+      "repeat": 7,
+      "query_id": "q09",
+      "ms": 1.1766049999550887
+    },
+    {
+      "repeat": 7,
+      "query_id": "q22",
+      "ms": 1.1236620000545372
+    },
+    {
+      "repeat": 7,
+      "query_id": "q21",
+      "ms": 1.1026390000097308
+    },
+    {
+      "repeat": 7,
+      "query_id": "q27",
+      "ms": 1.0842199999387958
+    },
+    {
+      "repeat": 7,
+      "query_id": "q11",
+      "ms": 1.1002280000411702
+    },
+    {
+      "repeat": 7,
+      "query_id": "q19",
+      "ms": 1.0893310000028578
+    },
+    {
+      "repeat": 7,
+      "query_id": "q24",
+      "ms": 1.0522029999719962
+    },
+    {
+      "repeat": 7,
+      "query_id": "q31",
+      "ms": 1.1766049999550887
+    },
+    {
+      "repeat": 7,
+      "query_id": "q02",
+      "ms": 1.1506640000789048
+    },
+    {
+      "repeat": 7,
+      "query_id": "q25",
+      "ms": 1.194542000121146
+    },
+    {
+      "repeat": 7,
+      "query_id": "q10",
+      "ms": 1.2107430000014574
+    },
+    {
+      "repeat": 7,
+      "query_id": "q15",
+      "ms": 1.2976309999430669
+    },
+    {
+      "repeat": 7,
+      "query_id": "q07",
+      "ms": 1.4704430000165303
+    },
+    {
+      "repeat": 7,
+      "query_id": "q14",
+      "ms": 4.402262999974482
+    },
+    {
+      "repeat": 7,
+      "query_id": "q29",
+      "ms": 2.1179079999456007
+    },
+    {
+      "repeat": 7,
+      "query_id": "q08",
+      "ms": 1.5434439999353344
+    },
+    {
+      "repeat": 7,
+      "query_id": "q17",
+      "ms": 2.8650879999077006
+    },
+    {
+      "repeat": 8,
+      "query_id": "q10",
+      "ms": 1.5842360000988265
+    },
+    {
+      "repeat": 8,
+      "query_id": "q19",
+      "ms": 1.4657169999736652
+    },
+    {
+      "repeat": 8,
+      "query_id": "q13",
+      "ms": 1.3110349998441961
+    },
+    {
+      "repeat": 8,
+      "query_id": "q25",
+      "ms": 1.2251119999291404
+    },
+    {
+      "repeat": 8,
+      "query_id": "q07",
+      "ms": 1.3639779999721213
+    },
+    {
+      "repeat": 8,
+      "query_id": "q27",
+      "ms": 1.3926190001711802
+    },
+    {
+      "repeat": 8,
+      "query_id": "q08",
+      "ms": 1.3058280001132516
+    },
+    {
+      "repeat": 8,
+      "query_id": "q22",
+      "ms": 1.480375000028289
+    },
+    {
+      "repeat": 8,
+      "query_id": "q29",
+      "ms": 1.3796010000532988
+    },
+    {
+      "repeat": 8,
+      "query_id": "q12",
+      "ms": 1.2336939998931484
+    },
+    {
+      "repeat": 8,
+      "query_id": "q06",
+      "ms": 1.563985000075263
+    },
+    {
+      "repeat": 8,
+      "query_id": "q26",
+      "ms": 1.2403480000102718
+    },
+    {
+      "repeat": 8,
+      "query_id": "q01",
+      "ms": 1.2937740000324993
+    },
+    {
+      "repeat": 8,
+      "query_id": "q18",
+      "ms": 1.2513420001596387
+    },
+    {
+      "repeat": 8,
+      "query_id": "q02",
+      "ms": 1.2836480000260053
+    },
+    {
+      "repeat": 8,
+      "query_id": "q14",
+      "ms": 1.2835519999043754
+    },
+    {
+      "repeat": 8,
+      "query_id": "q16",
+      "ms": 1.3648460001149942
+    },
+    {
+      "repeat": 8,
+      "query_id": "q05",
+      "ms": 1.2239550001140742
+    },
+    {
+      "repeat": 8,
+      "query_id": "q24",
+      "ms": 1.1631040001702786
+    },
+    {
+      "repeat": 8,
+      "query_id": "q17",
+      "ms": 1.3857720000487461
+    },
+    {
+      "repeat": 8,
+      "query_id": "q11",
+      "ms": 1.3373619999583752
+    },
+    {
+      "repeat": 8,
+      "query_id": "q15",
+      "ms": 1.2494140000853804
+    },
+    {
+      "repeat": 8,
+      "query_id": "q30",
+      "ms": 1.3016810000863188
+    },
+    {
+      "repeat": 8,
+      "query_id": "q32",
+      "ms": 1.3164360000246234
+    },
+    {
+      "repeat": 8,
+      "query_id": "q31",
+      "ms": 1.1546180001005268
+    },
+    {
+      "repeat": 8,
+      "query_id": "q04",
+      "ms": 1.2608890001502004
+    },
+    {
+      "repeat": 8,
+      "query_id": "q21",
+      "ms": 1.3990810000450438
+    },
+    {
+      "repeat": 8,
+      "query_id": "q20",
+      "ms": 1.469575000101031
+    },
+    {
+      "repeat": 8,
+      "query_id": "q09",
+      "ms": 1.3652309999088175
+    },
+    {
+      "repeat": 8,
+      "query_id": "q28",
+      "ms": 1.0947309999664867
+    },
+    {
+      "repeat": 8,
+      "query_id": "q23",
+      "ms": 1.2693749999925785
+    },
+    {
+      "repeat": 8,
+      "query_id": "q03",
+      "ms": 1.3544309999815596
+    },
+    {
+      "repeat": 9,
+      "query_id": "q25",
+      "ms": 1.2714970000615722
+    },
+    {
+      "repeat": 9,
+      "query_id": "q12",
+      "ms": 1.3823009999214264
+    },
+    {
+      "repeat": 9,
+      "query_id": "q15",
+      "ms": 1.4271439999902213
+    },
+    {
+      "repeat": 9,
+      "query_id": "q09",
+      "ms": 1.293580000037764
+    },
+    {
+      "repeat": 9,
+      "query_id": "q06",
+      "ms": 1.2698569998974563
+    },
+    {
+      "repeat": 9,
+      "query_id": "q32",
+      "ms": 1.3453669998853002
+    },
+    {
+      "repeat": 9,
+      "query_id": "q16",
+      "ms": 1.3475840000864991
+    },
+    {
+      "repeat": 9,
+      "query_id": "q13",
+      "ms": 1.2342730001364544
+    },
+    {
+      "repeat": 9,
+      "query_id": "q21",
+      "ms": 1.3146039998446213
+    },
+    {
+      "repeat": 9,
+      "query_id": "q14",
+      "ms": 1.2404450001213263
+    },
+    {
+      "repeat": 9,
+      "query_id": "q30",
+      "ms": 1.2957020001067576
+    },
+    {
+      "repeat": 9,
+      "query_id": "q03",
+      "ms": 1.3314800000898686
+    },
+    {
+      "repeat": 9,
+      "query_id": "q27",
+      "ms": 1.1368739999397803
+    },
+    {
+      "repeat": 9,
+      "query_id": "q18",
+      "ms": 1.2007139998786442
+    },
+    {
+      "repeat": 9,
+      "query_id": "q10",
+      "ms": 1.212189999932889
+    },
+    {
+      "repeat": 9,
+      "query_id": "q31",
+      "ms": 1.3352400001167553
+    },
+    {
+      "repeat": 9,
+      "query_id": "q20",
+      "ms": 1.2873120001586358
+    },
+    {
+      "repeat": 9,
+      "query_id": "q11",
+      "ms": 1.2995590000173252
+    },
+    {
+      "repeat": 9,
+      "query_id": "q01",
+      "ms": 1.3116139998601284
+    },
+    {
+      "repeat": 9,
+      "query_id": "q24",
+      "ms": 1.2056320001647691
+    },
+    {
+      "repeat": 9,
+      "query_id": "q19",
+      "ms": 1.3115179999658721
+    },
+    {
+      "repeat": 9,
+      "query_id": "q04",
+      "ms": 1.3819150001381786
+    },
+    {
+      "repeat": 9,
+      "query_id": "q08",
+      "ms": 1.2492199998632714
+    },
+    {
+      "repeat": 9,
+      "query_id": "q28",
+      "ms": 1.1767979999603995
+    },
+    {
+      "repeat": 9,
+      "query_id": "q22",
+      "ms": 1.3506699999652483
+    },
+    {
+      "repeat": 9,
+      "query_id": "q26",
+      "ms": 1.294929999858141
+    },
+    {
+      "repeat": 9,
+      "query_id": "q23",
+      "ms": 1.4406440000129805
+    },
+    {
+      "repeat": 9,
+      "query_id": "q17",
+      "ms": 1.3903049998589267
+    },
+    {
+      "repeat": 9,
+      "query_id": "q07",
+      "ms": 1.239674000089508
+    },
+    {
+      "repeat": 9,
+      "query_id": "q02",
+      "ms": 1.3019709999753104
+    },
+    {
+      "repeat": 9,
+      "query_id": "q05",
+      "ms": 1.3054420001026301
+    },
+    {
+      "repeat": 9,
+      "query_id": "q29",
+      "ms": 1.1307980000765383
+    },
+    {
+      "repeat": 10,
+      "query_id": "q16",
+      "ms": 1.3801799998418574
+    },
+    {
+      "repeat": 10,
+      "query_id": "q07",
+      "ms": 1.3822050000271702
+    },
+    {
+      "repeat": 10,
+      "query_id": "q32",
+      "ms": 1.3248259999727452
+    },
+    {
+      "repeat": 10,
+      "query_id": "q27",
+      "ms": 1.099264000004041
+    },
+    {
+      "repeat": 10,
+      "query_id": "q25",
+      "ms": 1.283841000031316
+    },
+    {
+      "repeat": 10,
+      "query_id": "q21",
+      "ms": 1.2792109998827073
+    },
+    {
+      "repeat": 10,
+      "query_id": "q03",
+      "ms": 1.3706320000892447
+    },
+    {
+      "repeat": 10,
+      "query_id": "q24",
+      "ms": 1.3720780000312516
+    },
+    {
+      "repeat": 10,
+      "query_id": "q01",
+      "ms": 1.4287819999481144
+    },
+    {
+      "repeat": 10,
+      "query_id": "q20",
+      "ms": 1.2679290000505716
+    },
+    {
+      "repeat": 10,
+      "query_id": "q11",
+      "ms": 1.4234779998787417
+    },
+    {
+      "repeat": 10,
+      "query_id": "q15",
+      "ms": 1.10466399996767
+    },
+    {
+      "repeat": 10,
+      "query_id": "q12",
+      "ms": 1.408530999924551
+    },
+    {
+      "repeat": 10,
+      "query_id": "q14",
+      "ms": 1.3979230000131793
+    },
+    {
+      "repeat": 10,
+      "query_id": "q26",
+      "ms": 1.1909740001101454
+    },
+    {
+      "repeat": 10,
+      "query_id": "q05",
+      "ms": 1.1866340000779019
+    },
+    {
+      "repeat": 10,
+      "query_id": "q19",
+      "ms": 1.2639750000289496
+    },
+    {
+      "repeat": 10,
+      "query_id": "q18",
+      "ms": 1.2429519999841432
+    },
+    {
+      "repeat": 10,
+      "query_id": "q13",
+      "ms": 1.495804999876782
+    },
+    {
+      "repeat": 10,
+      "query_id": "q06",
+      "ms": 1.8762409999908414
+    },
+    {
+      "repeat": 10,
+      "query_id": "q08",
+      "ms": 1.3761290001639281
+    },
+    {
+      "repeat": 10,
+      "query_id": "q31",
+      "ms": 1.1665759998322756
+    },
+    {
+      "repeat": 10,
+      "query_id": "q28",
+      "ms": 1.2822010000945738
+    },
+    {
+      "repeat": 10,
+      "query_id": "q29",
+      "ms": 1.362629000141169
+    },
+    {
+      "repeat": 10,
+      "query_id": "q30",
+      "ms": 1.1372599999504018
+    },
+    {
+      "repeat": 10,
+      "query_id": "q17",
+      "ms": 1.1423700000250392
+    },
+    {
+      "repeat": 10,
+      "query_id": "q22",
+      "ms": 1.3326359999155102
+    },
+    {
+      "repeat": 10,
+      "query_id": "q10",
+      "ms": 1.2637820000236388
+    },
+    {
+      "repeat": 10,
+      "query_id": "q04",
+      "ms": 1.4201030001004256
+    },
+    {
+      "repeat": 10,
+      "query_id": "q02",
+      "ms": 1.344787000107317
+    },
+    {
+      "repeat": 10,
+      "query_id": "q23",
+      "ms": 1.3269469998249406
+    },
+    {
+      "repeat": 10,
+      "query_id": "q09",
+      "ms": 1.327428999957192
+    }
+  ]
+}

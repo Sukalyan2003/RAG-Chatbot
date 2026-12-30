@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ask your documents</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Ask your documents</h1>
+      <span class="status" id="status" role="status">Loading…</span>
+    </div>
+    <nav class="actions" aria-label="Sections">
+      <button data-open="documents">Documents</button>
+      <button data-open="quotes">Quotes</button>
+      <button data-open="overview">Overview</button>
+      <button data-open="settings">Settings</button>
+      <button data-open="export">Export</button>
+      <button id="new-chat" class="quiet">New chat</button>
+    </nav>
+  </header>
+
+  <main class="conversation" id="conversation" aria-live="polite">
+    <section class="empty" id="empty">
+      <h2>Ask a question about your documents</h2>
+      <p>Answers come from the files in <button class="link" data-open="documents">Documents</button> and name the files they used.
+        For exact passages from a notes folder, with no model involved, use <button class="link" data-open="quotes">Quotes</button>.</p>
+    </section>
+  </main>
+
+  <form class="composer" id="composer">
+    <section class="queue" id="queue" aria-label="Waiting questions" hidden>
+      <strong id="queue-count"></strong>
+      <ol id="queue-list"></ol>
+    </section>
+    <textarea id="question" rows="1" placeholder="Ask about your documents…" aria-label="Question" required></textarea>
+    <button type="button" id="stop" class="stop" hidden>Stop</button>
+    <button type="submit" id="send" class="primary">Ask</button>
+    <p class="hint" id="hint" hidden>An answer is being written. Add to queue (Ctrl+Enter) asks this next.</p>
+  </form>
+
+  <dialog id="documents" aria-labelledby="documents-title">
+    <header><h2 id="documents-title">Documents</h2><button class="close" aria-label="Close">×</button></header>
+    <section>
+      <h3>Add files</h3>
+      <label class="drop" id="drop">
+        <input type="file" id="files" multiple accept=".pdf,.txt,.md,.json,.csv">
+        <span>Drop PDF, TXT, MD, JSON or CSV files here, or <u>choose files</u></span>
+      </label>
+      <form class="row" id="url-form">
+        <input type="url" id="url" placeholder="https://example.com/article" aria-label="Web page address">
+        <button>Add web page</button>
+      </form>
+      <div class="job" id="job" hidden><div class="bar"><i id="job-bar"></i></div><p id="job-text"></p></div>
+    </section>
+    <section>
+      <h3>In the index <span class="muted" id="doc-count"></span></h3>
+      <ul class="doclist" id="doclist"></ul>
+    </section>
+  </dialog>
+
+  <dialog id="quotes" aria-labelledby="quotes-title">
+    <header><h2 id="quotes-title">Exact quotes</h2><button class="close" aria-label="Close">×</button></header>
+    <p class="muted">Keyword search over a folder of Markdown or text notes. It quotes passages with line numbers. No model is used and nothing is generated.</p>
+    <form class="row" id="quote-form">
+      <input id="quote-q" placeholder="Words to find" aria-label="Words to find">
+      <button class="primary">Search</button>
+    </form>
+    <div id="quote-results"></div>
+    <details id="quote-source">
+      <summary>Notes folder and index</summary>
+      <form id="quote-refresh">
+        <label>Notes folder<input id="quote-folder"></label>
+        <label>Index file (outside the folder)<input id="quote-index"></label>
+        <button>Refresh index</button>
+        <p class="muted" id="quote-snapshot"></p>
+      </form>
+    </details>
+  </dialog>
+
+  <dialog id="overview" aria-labelledby="overview-title">
+    <header><h2 id="overview-title">Overview</h2><button class="close" aria-label="Close">×</button></header>
+    <div id="overview-body"></div>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <header><h2 id="settings-title">Settings</h2><button class="close" aria-label="Close">×</button></header>
+    <form id="settings-form" class="grid"></form>
+  </dialog>
+
+  <dialog id="export" aria-labelledby="export-title">
+    <header><h2 id="export-title">Export</h2><button class="close" aria-label="Close">×</button></header>
+    <ul class="links">
+      <li><a href="/api/export/chat?format=md" download>Conversation as Markdown</a></li>
+      <li><a href="/api/export/chat?format=json" download>Conversation as JSON</a></li>
+      <li><a href="/api/export/config" download>Current configuration</a></li>
+    </ul>
+  </dialog>
+</body>
+</html>

@@ -1,41 +1,20 @@
-# Final RAG Chatbot Dependencies
 # Install with: pip install -r requirements.txt
+numpy==2.4.2
+faiss-cpu==1.16.0  # vector index
+rank-bm25==0.2.2  # keyword half of hybrid search
+requests==2.32.5  # Ollama
+pypdfium2==5.6.0  # PDF text (keeps table rows together)
+pdfminer.six==20251230  # PDF fallback
+python-docx==1.2.0  # DOCX
+beautifulsoup4==4.14.3  # web pages
+psutil==7.2.2  # hardware detection
+rich==14.3.1  # log output
 
-# Core ML and NLP libraries
-scikit-learn
-numpy
-pandas
-rank-bm25     # BM25 sparse retriever for hybrid retrieval
-faiss-cpu     # Persistent dense vector index
+# Web page
+fastapi==0.128.0
+uvicorn==0.40.0
+python-multipart==0.0.22
+markdown-it-py==4.2.0  # safe Markdown to HTML
+latex2mathml==3.81.1  # formulas in answers
 
-# Ollama integration
-requests      # HTTP requests
-
-# Document processing
-beautifulsoup4  # Web scraping
-pdfminer.six  # PDF processing
-python-dotenv  # Environment variables
-
-# Web interface
-streamlit       # Main web framework
-plotly          # Interactive charts
-altair         # Additional plotting
-
-# Utility libraries
-typing-extensions
-loguru        # Enhanced logging
-pydantic       # Data validation
-tqdm           # Progress bars
-colorama      # Colored terminal output
-rich          # Rich text formatting
-click         # CLI interface
-cryptography  # Security utilities
-
-# Additional packages for enhanced functionality
-psutil       # System monitoring
-python-multipart
-
-# Optional providers:
-# - sentence-transformers  # cross-encoder reranking or local embeddings
-# - openai                 # chat-completion compatible LLM fallback
-# - mcp-requirements.txt   # optional MCP/HTTP transport packages
+# Optional: sentence-transformers (reranker), openai (OpenAI-compatible endpoints)

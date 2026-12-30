@@ -7,13 +7,24 @@ import logging
 import os
 import shutil
 import sqlite3
+import threading
+from functools import wraps
 from abc import ABC, abstractmethod
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence
 
 import numpy as np
 
 logger = logging.getLogger(__name__)
+
+
+def _locked(method):
+    """Streamlit runs each rerun on a new thread; serialize store use across them."""
+    @wraps(method)
+    def wrapper(self, *args, **kwargs):
+        with self._lock:
+            return method(self, *args, **kwargs)
+    return wrapper
 
 
 class VectorStore(ABC):
@@ -88,11 +99,15 @@ class FaissVectorStore(VectorStore):
         self.index = None
         self.dimension: Optional[int] = None
         self.compatibility_reset = False
+        self._lock = threading.RLock()
         self._open()
 
     def _open(self) -> None:
         self.path.mkdir(parents=True, exist_ok=True)
-        self.connection = sqlite3.connect(str(self.db_path))
+        # One store is shared by a Streamlit session whose reruns use different
+        # threads. The sqlite3 build is serialized (threadsafety 3) and _locked
+        # keeps each operation whole, so cross-thread use is safe.
+        self.connection = sqlite3.connect(str(self.db_path), check_same_thread=False)
         self.connection.row_factory = sqlite3.Row
         self.connection.execute("PRAGMA foreign_keys = ON")
         self.connection.execute("PRAGMA journal_mode = WAL")
@@ -204,6 +219,7 @@ class FaissVectorStore(VectorStore):
     def _new_index(self, dimension: int):
         return self.faiss.IndexIDMap2(self.faiss.IndexFlatIP(dimension))
 
+    @_locked
     def upsert(self, chunks: Sequence[Dict[str, Any]], embeddings: Any) -> None:
         self._ensure_open()
         if not chunks:
@@ -294,6 +310,7 @@ class FaissVectorStore(VectorStore):
             self._rebuild_index()
             raise
 
+    @_locked
     def delete(self, chunk_ids: Sequence[str]) -> int:
         self._ensure_open()
         if not chunk_ids:
@@ -332,6 +349,7 @@ class FaissVectorStore(VectorStore):
             vector_ids.extend(int(row["vector_id"]) for row in rows)
         return vector_ids
 
+    @_locked
     def query(self, embedding: Any, k: int) -> List[Dict[str, Any]]:
         self._ensure_open()
         if self.index is None or self.count() == 0 or k <= 0:
@@ -365,18 +383,7 @@ class FaissVectorStore(VectorStore):
             result["score"] = score
         return result
 
-    def get_embedding(self, chunk_id: str) -> Optional[np.ndarray]:
-        self._ensure_open()
-        row = self.connection.execute(
-            "SELECT embedding, dimension FROM chunks WHERE chunk_id = ?",
-            (chunk_id,),
-        ).fetchone()
-        if not row:
-            return None
-        return np.frombuffer(row["embedding"], dtype="float32").reshape(
-            1, int(row["dimension"])
-        )
-
+    @_locked
     def all_documents(self) -> List[Dict[str, Any]]:
         self._ensure_open()
         rows = self.connection.execute(
@@ -390,6 +397,7 @@ class FaissVectorStore(VectorStore):
             for row in rows
         ]
 
+    @_locked
     def save(self) -> None:
         self._ensure_open()
         if self.index is None:
@@ -399,6 +407,7 @@ class FaissVectorStore(VectorStore):
         self.faiss.write_index(self.index, str(temp_path))
         os.replace(temp_path, self.index_path)
 
+    @_locked
     def load(self) -> None:
         self._ensure_open()
         stored_count = self.count()
@@ -440,10 +449,12 @@ class FaissVectorStore(VectorStore):
         self.dimension = dimension
         self.save()
 
+    @_locked
     def count(self) -> int:
         self._ensure_open()
         return int(self.connection.execute("SELECT COUNT(*) FROM chunks").fetchone()[0])
 
+    @_locked
     def clear(self, delete_files: bool = False) -> None:
         self._ensure_open()
         if delete_files:
